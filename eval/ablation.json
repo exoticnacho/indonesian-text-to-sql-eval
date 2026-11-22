@@ -1,0 +1,6 @@
+{
+  "full": 0.4,
+  "no_schema_linking": 0.4,
+  "no_few_shot": 0.4,
+  "no_repair": 0.4
+}

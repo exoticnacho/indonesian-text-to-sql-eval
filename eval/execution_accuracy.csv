@@ -1,0 +1,201 @@
+id,difficulty,question,gold_sql,baseline_sql,baseline_match,llm_sql,llm_match,llm_pred_ok,status,attempts,error_type,latency_s
+1,mudah,Berapa jumlah siswa secara keseluruhan?,SELECT COUNT(*) FROM siswa,SELECT COUNT(*) FROM siswa,True,SELECT COUNT(*) FROM siswa LIMIT 50,True,True,ok,0,benar,0.186
+2,mudah,Berapa jumlah guru?,SELECT COUNT(*) FROM guru,SELECT COUNT(*) FROM guru,True,SELECT COUNT(*) FROM guru LIMIT 50,True,True,ok,0,benar,0.091
+3,mudah,Berapa jumlah sekolah?,SELECT COUNT(*) FROM sekolah,SELECT COUNT(*) FROM sekolah,True,SELECT COUNT(*) FROM sekolah LIMIT 50,True,True,ok,0,benar,0.107
+4,mudah,Berapa jumlah mata pelajaran?,SELECT COUNT(*) FROM mata_pelajaran,SELECT nama FROM mata_pelajaran,False,SELECT COUNT(*) FROM mata_pelajaran LIMIT 50,True,True,ok,0,benar,0.104
+5,mudah,Berapa jumlah siswa laki-laki?,SELECT COUNT(*) FROM siswa WHERE jenis_kelamin = 'L',SELECT COUNT(*) FROM siswa,False,SELECT COUNT(*) FROM siswa WHERE jenis_kelamin = 'L' LIMIT 50,True,True,ok,0,benar,0.104
+6,mudah,Berapa jumlah siswa perempuan?,SELECT COUNT(*) FROM siswa WHERE jenis_kelamin = 'P',SELECT COUNT(*) FROM siswa,False,SELECT COUNT(*) FROM siswa WHERE jenis_kelamin = 'P' LIMIT 50,True,True,ok,0,benar,0.208
+7,mudah,Berapa jumlah sekolah jenjang SD?,SELECT COUNT(*) FROM sekolah WHERE jenjang = 'SD',SELECT COUNT(*) FROM sekolah,False,SELECT COUNT(*) FROM sekolah WHERE jenjang = 'SD' LIMIT 50,True,True,ok,0,benar,0.091
+8,mudah,Berapa jumlah sekolah jenjang SMP?,SELECT COUNT(*) FROM sekolah WHERE jenjang = 'SMP',SELECT COUNT(*) FROM sekolah,False,SELECT COUNT(*) FROM sekolah WHERE jenjang = 'SMP' LIMIT 50,True,True,ok,0,benar,0.091
+9,mudah,Berapa jumlah sekolah jenjang SMA?,SELECT COUNT(*) FROM sekolah WHERE jenjang = 'SMA',SELECT COUNT(*) FROM sekolah,False,SELECT COUNT(*) FROM sekolah WHERE jenjang = 'SMA' LIMIT 50,True,True,ok,0,benar,0.101
+10,mudah,Berapa jumlah sekolah jenjang SMK?,SELECT COUNT(*) FROM sekolah WHERE jenjang = 'SMK',SELECT COUNT(*) FROM sekolah,False,SELECT COUNT(*) FROM sekolah WHERE jenjang = 'SMK' LIMIT 50,True,True,ok,0,benar,0.104
+11,mudah,Berapa sekolah berakreditasi A?,SELECT COUNT(*) FROM sekolah WHERE akreditasi = 'A',SELECT COUNT(*) FROM sekolah WHERE akreditasi = 'A',True,SELECT COUNT(*) FROM sekolah WHERE akreditasi = 'A' LIMIT 50,True,True,ok,0,benar,0.104
+12,mudah,Berapa sekolah berakreditasi B?,SELECT COUNT(*) FROM sekolah WHERE akreditasi = 'B',SELECT COUNT(*) FROM sekolah WHERE akreditasi = 'A',False,SELECT COUNT(*) FROM sekolah WHERE akreditasi = 'B' LIMIT 50,True,True,ok,0,benar,0.108
+13,mudah,Berapa sekolah berakreditasi C?,SELECT COUNT(*) FROM sekolah WHERE akreditasi = 'C',SELECT COUNT(*) FROM sekolah WHERE akreditasi = 'A',False,SELECT COUNT(*) FROM sekolah WHERE akreditasi = 'C' LIMIT 50,True,True,ok,0,benar,0.093
+14,mudah,Berapa guru berpendidikan S1?,SELECT COUNT(*) FROM guru WHERE pendidikan = 'S1',,False,SELECT COUNT(*) FROM guru WHERE pendidikan = 'S1' LIMIT 50,True,True,ok,0,benar,0.095
+15,mudah,Berapa guru berpendidikan S2?,SELECT COUNT(*) FROM guru WHERE pendidikan = 'S2',,False,SELECT COUNT(*) FROM guru WHERE pendidikan = 'S2' LIMIT 50,True,True,ok,0,benar,0.096
+16,mudah,Berapa guru berpendidikan S3?,SELECT COUNT(*) FROM guru WHERE pendidikan = 'S3',,False,SELECT COUNT(*) FROM guru WHERE pendidikan = 'S3' LIMIT 50,True,True,ok,0,benar,0.097
+17,mudah,Berapa rata-rata nilai semua siswa?,SELECT AVG(nilai) FROM nilai,SELECT AVG(nilai) FROM nilai,True,SELECT AVG(nilai) FROM nilai LIMIT 50,True,True,ok,0,benar,0.146
+18,mudah,Berapa nilai tertinggi?,SELECT MAX(nilai) FROM nilai,,False,SELECT MAX(nilai) FROM nilai LIMIT 50,True,True,ok,0,benar,0.1
+19,mudah,Berapa nilai terendah?,SELECT MIN(nilai) FROM nilai,,False,SELECT MIN(nilai) FROM nilai LIMIT 50,True,True,ok,0,benar,0.093
+20,mudah,Berapa mata pelajaran kelompok Eksak?,SELECT COUNT(*) FROM mata_pelajaran WHERE kelompok = 'Eksak',SELECT nama FROM mata_pelajaran,False,SELECT COUNT(*) FROM mata_pelajaran WHERE kelompok = 'Eksak' LIMIT 50,True,True,ok,0,benar,0.077
+21,mudah,Berapa mata pelajaran kelompok Umum?,SELECT COUNT(*) FROM mata_pelajaran WHERE kelompok = 'Umum',SELECT nama FROM mata_pelajaran,False,SELECT COUNT(*) FROM mata_pelajaran WHERE kelompok = 'Umum' LIMIT 50,True,True,ok,0,benar,0.077
+22,mudah,Berapa mata pelajaran kelompok Sosial?,SELECT COUNT(*) FROM mata_pelajaran WHERE kelompok = 'Sosial',SELECT nama FROM mata_pelajaran,False,SELECT COUNT(*) FROM mata_pelajaran WHERE kelompok = 'Sosial' LIMIT 50,True,True,ok,0,benar,0.071
+23,mudah,Berapa mata pelajaran kelompok Seni?,SELECT COUNT(*) FROM mata_pelajaran WHERE kelompok = 'Seni',SELECT nama FROM mata_pelajaran,False,SELECT COUNT(*) FROM mata_pelajaran WHERE kelompok = 'Seni' LIMIT 50,True,True,ok,0,benar,0.191
+24,mudah,Berapa siswa kelas 10?,SELECT COUNT(*) FROM siswa WHERE kelas = 10,,False,SELECT COUNT(*) FROM siswa WHERE kelas = '10' LIMIT 50,True,True,ok,0,benar,0.094
+25,mudah,Berapa siswa kelas 11?,SELECT COUNT(*) FROM siswa WHERE kelas = 11,,False,SELECT COUNT(*) FROM siswa WHERE kelas = '11' LIMIT 50,True,True,ok,0,benar,0.098
+26,mudah,Berapa siswa kelas 12?,SELECT COUNT(*) FROM siswa WHERE kelas = 12,,False,SELECT COUNT(*) FROM siswa WHERE kelas = '12' LIMIT 50,True,True,ok,0,benar,0.086
+27,mudah,Tampilkan 5 siswa pertama.,SELECT nama FROM siswa LIMIT 5,,False,SELECT * FROM siswa LIMIT 5,False,True,ok,0,kolom_salah,0.086
+28,mudah,Tampilkan semua mata pelajaran.,SELECT nama FROM mata_pelajaran ORDER BY nama,SELECT nama FROM mata_pelajaran,True,SELECT * FROM mata_pelajaran LIMIT 50,False,True,ok,0,kolom_salah,0.087
+29,mudah,Tampilkan provinsi yang ada.,SELECT nama FROM provinsi ORDER BY nama,SELECT nama FROM provinsi,True,SELECT * FROM provinsi LIMIT 50,False,True,ok,0,kolom_salah,0.095
+30,sedang,Berapa jumlah siswa per provinsi?,"SELECT p.nama AS provinsi, COUNT(s.siswa_id) AS jumlah
+       FROM provinsi p
+       JOIN kota k ON k.provinsi_id = p.provinsi_id
+       JOIN sekolah sc ON sc.kota_id = k.kota_id
+       JOIN siswa s ON s.sekolah_id = sc.sekolah_id
+       GROUP BY p.nama ORDER BY jumlah DESC",SELECT COUNT(*) FROM siswa,False,"SELECT p.nama, COUNT(s.siswa_id) AS jumlah_siswa LIMIT 50",False,False,error,2,syntax_error,1.693
+31,sedang,Sekolah mana yang memiliki rata-rata nilai tertinggi?,"SELECT sc.nama, AVG(n.nilai) AS rata_nilai
+       FROM sekolah sc JOIN siswa s ON s.sekolah_id = sc.sekolah_id
+       JOIN nilai n ON n.siswa_id = s.siswa_id
+       GROUP BY sc.nama ORDER BY rata_nilai DESC LIMIT 1",SELECT AVG(nilai) FROM nilai,False,"SELECT s.nama, AVG(n.nilai) AS rata_rata_nilai LIMIT 50",False,False,error,2,syntax_error,1.928
+32,sedang,Tampilkan 10 sekolah dengan jumlah siswa terbanyak.,"SELECT sc.nama, COUNT(s.siswa_id) AS jumlah
+       FROM sekolah sc LEFT JOIN siswa s ON s.sekolah_id = sc.sekolah_id
+       GROUP BY sc.nama ORDER BY jumlah DESC LIMIT 10",SELECT COUNT(*) FROM siswa,False,"SELECT s.nama, COUNT(si.siswa_id) AS jumlah_siswa LIMIT 50",False,False,error,2,syntax_error,1.806
+33,sedang,Berapa guru per sekolah? Tampilkan nama sekolah dan jumlahnya.,"SELECT sc.nama, COUNT(g.guru_id) AS jumlah_guru
+       FROM sekolah sc LEFT JOIN guru g ON g.sekolah_id = sc.sekolah_id
+       GROUP BY sc.nama ORDER BY jumlah_guru DESC",SELECT COUNT(*) FROM guru,False,"SELECT s.nama, COUNT(g.guru_id) AS jumlah_guru FROM sekolah AS s LEFT JOIN guru AS g ON s.sekolah_id = g.sekolah_id GROUP BY s.nama LIMIT 50",False,True,ok,0,kolom_salah,0.112
+34,sedang,Rata-rata nilai per mata pelajaran.,"SELECT mp.nama, AVG(n.nilai) AS rata_nilai
+       FROM mata_pelajaran mp JOIN nilai n ON n.mapel_id = mp.mapel_id
+       GROUP BY mp.nama ORDER BY rata_nilai DESC",SELECT AVG(nilai) FROM nilai,False,"SELECT m.nama, AVG(n.nilai) AS rata_rata_nilai FROM nilai AS n JOIN mata_pelajaran AS m ON n.mapel_id = m.mapel_id GROUP BY m.nama LIMIT 50",False,True,ok,0,kolom_salah,0.212
+35,sedang,Berapa jumlah siswa per kota?,"SELECT k.nama AS kota, COUNT(s.siswa_id) AS jumlah
+       FROM kota k JOIN sekolah sc ON sc.kota_id = k.kota_id
+       JOIN siswa s ON s.sekolah_id = sc.sekolah_id
+       GROUP BY k.nama ORDER BY jumlah DESC",SELECT COUNT(*) FROM siswa,False,"SELECT k.nama, COUNT(s.siswa_id) AS jumlah_siswa LIMIT 50",False,False,error,2,syntax_error,1.648
+36,sedang,Rata-rata nilai per jenjang sekolah.,"SELECT sc.jenjang, AVG(n.nilai) AS rata_nilai
+       FROM sekolah sc JOIN siswa s ON s.sekolah_id = sc.sekolah_id
+       JOIN nilai n ON n.siswa_id = s.siswa_id
+       GROUP BY sc.jenjang ORDER BY rata_nilai DESC",SELECT AVG(nilai) FROM nilai,False,"SELECT s.jenjang, AVG(n.nilai) AS rata_rata_nilai LIMIT 50",False,False,error,2,syntax_error,1.575
+37,sedang,Rata-rata nilai per akreditasi sekolah.,"SELECT sc.akreditasi, AVG(n.nilai) AS rata_nilai
+       FROM sekolah sc JOIN siswa s ON s.sekolah_id = sc.sekolah_id
+       JOIN nilai n ON n.siswa_id = s.siswa_id
+       GROUP BY sc.akreditasi ORDER BY rata_nilai DESC",SELECT AVG(nilai) FROM nilai,False,"SELECT s.akreditasi, AVG(n.nilai) AS rata_rata_nilai FROM nilai AS n JOIN siswa AS si ON n.siswa_id = si.siswa_id JOIN sekolah AS s ON si.sekolah_id = s.sekolah_id GROUP BY s.akreditasi LIMIT 50",False,True,ok,0,kolom_salah,0.265
+38,sedang,Berapa guru S2 per provinsi?,"SELECT p.nama AS provinsi, COUNT(g.guru_id) AS jumlah
+       FROM provinsi p JOIN kota k ON k.provinsi_id = p.provinsi_id
+       JOIN sekolah sc ON sc.kota_id = k.kota_id
+       JOIN guru g ON g.sekolah_id = sc.sekolah_id
+       WHERE g.pendidikan = 'S2'
+       GROUP BY p.nama ORDER BY jumlah DESC",SELECT nama FROM provinsi,False,"SELECT p.nama, COUNT(g.guru_id) LIMIT 50",False,False,error,2,syntax_error,1.43
+39,sedang,Berapa siswa laki-laki per provinsi?,"SELECT p.nama AS provinsi, COUNT(s.siswa_id) AS jumlah
+       FROM provinsi p JOIN kota k ON k.provinsi_id = p.provinsi_id
+       JOIN sekolah sc ON sc.kota_id = k.kota_id
+       JOIN siswa s ON s.sekolah_id = sc.sekolah_id
+       WHERE s.jenis_kelamin = 'L'
+       GROUP BY p.nama ORDER BY jumlah DESC",SELECT COUNT(*) FROM siswa WHERE jenis_kelamin = 'L',False,"SELECT p.nama, COUNT(s.siswa_id) AS jumlah_siswa_laki_laki LIMIT 50",False,False,error,2,syntax_error,1.677
+40,sedang,Berapa persen nilai yang di atas KKM?,"SELECT ROUND(100.0 * SUM(CASE WHEN nilai >= kkm THEN 1 ELSE 0 END) / COUNT(*), 2) AS persen_lulus
+       FROM nilai",,False,SELECT (COUNT(*) FILTER(WHERE nilai > kkm) * 100.0 / COUNT(*)) AS persen_di_atas_kkm FROM nilai LIMIT 50,False,True,ok,0,agregasi_salah,0.127
+41,sedang,Rata-rata nilai per semester.,"SELECT semester, AVG(nilai) AS rata_nilai FROM nilai GROUP BY semester ORDER BY semester",SELECT AVG(nilai) FROM nilai,False,"SELECT semester, AVG(nilai) AS rata_rata_nilai FROM nilai GROUP BY semester LIMIT 50",False,True,ok,0,kolom_salah,0.159
+42,sedang,Berapa siswa yang masuk per tahun?,"SELECT tahun_masuk, COUNT(*) AS jumlah FROM siswa GROUP BY tahun_masuk ORDER BY tahun_masuk",,False,"SELECT tahun_masuk, COUNT(*) FROM siswa GROUP BY tahun_masuk LIMIT 50",False,True,ok,0,kolom_salah,0.189
+43,sedang,Berapa guru per mata pelajaran?,"SELECT mata_pelajaran, COUNT(*) AS jumlah FROM guru GROUP BY mata_pelajaran ORDER BY jumlah DESC",SELECT nama FROM mata_pelajaran,False,"SELECT mata_pelajaran, COUNT(*) FROM guru GROUP BY mata_pelajaran LIMIT 50",False,True,ok,0,kolom_salah,0.079
+44,sedang,Sekolah berakreditasi A di Jawa Barat.,"SELECT sc.nama FROM sekolah sc JOIN kota k ON k.kota_id = sc.kota_id
+       JOIN provinsi p ON p.provinsi_id = k.provinsi_id
+       WHERE sc.akreditasi = 'A' AND p.nama = 'Jawa Barat'",SELECT COUNT(*) FROM sekolah WHERE akreditasi = 'A',False,SELECT s.nama LIMIT 50,False,False,error,2,syntax_error,1.422
+45,sulit,Sekolah dengan rata-rata nilai tertinggi di setiap provinsi.,"SELECT p.nama AS provinsi, sc.nama AS sekolah, AVG(n.nilai) AS rata_nilai
+       FROM provinsi p
+       JOIN kota k ON k.provinsi_id = p.provinsi_id
+       JOIN sekolah sc ON sc.kota_id = k.kota_id
+       JOIN siswa s ON s.sekolah_id = sc.sekolah_id
+       JOIN nilai n ON n.siswa_id = s.siswa_id
+       GROUP BY p.nama, sc.nama
+       HAVING AVG(n.nilai) = (
+           SELECT MAX(avg2) FROM (
+               SELECT AVG(n2.nilai) AS avg2
+               FROM sekolah sc2 JOIN siswa s2 ON s2.sekolah_id = sc2.sekolah_id
+               JOIN nilai n2 ON n2.siswa_id = s2.siswa_id
+               JOIN kota k2 ON k2.kota_id = sc2.kota_id
+               WHERE k2.provinsi_id = p.provinsi_id
+               GROUP BY sc2.sekolah_id
+           ) t
+       )
+       ORDER BY p.nama",SELECT AVG(nilai) FROM nilai,False,"SELECT p.nama AS provinsi, s.nama AS sekolah, AVG(n.nilai) AS rata_rata_nilai LIMIT 50",False,False,error,2,syntax_error,4.687
+46,sulit,Siswa yang nilainya di atas rata-rata sekolahnya.,"SELECT s.nama, n.nilai, sc.nama AS sekolah
+       FROM siswa s
+       JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id
+       JOIN nilai n ON n.siswa_id = s.siswa_id
+       WHERE n.nilai > (
+           SELECT AVG(n2.nilai) FROM siswa s2 JOIN nilai n2 ON n2.siswa_id = s2.siswa_id
+           WHERE s2.sekolah_id = s.sekolah_id
+       )
+       LIMIT 50",SELECT AVG(nilai) FROM nilai,False,SELECT s.* LIMIT 50,False,False,error,2,syntax_error,4.762
+47,sulit,Provinsi dengan rata-rata nilai tertinggi.,"SELECT p.nama AS provinsi, AVG(n.nilai) AS rata_nilai
+       FROM provinsi p
+       JOIN kota k ON k.provinsi_id = p.provinsi_id
+       JOIN sekolah sc ON sc.kota_id = k.kota_id
+       JOIN siswa s ON s.sekolah_id = sc.sekolah_id
+       JOIN nilai n ON n.siswa_id = s.siswa_id
+       GROUP BY p.nama ORDER BY rata_nilai DESC LIMIT 1",SELECT AVG(nilai) FROM nilai,False,SELECT p.nama LIMIT 50,False,False,error,2,syntax_error,4.41
+48,sulit,Berapa siswa yang memiliki nilai kurang dari KKM di mata pelajaran Matematika?,"SELECT COUNT(DISTINCT s.siswa_id)
+       FROM siswa s JOIN nilai n ON n.siswa_id = s.siswa_id
+       JOIN mata_pelajaran mp ON mp.mapel_id = n.mapel_id
+       WHERE mp.nama = 'Matematika' AND n.nilai < n.kkm",SELECT nama FROM mata_pelajaran,False,SELECT COUNT(*) FROM nilai AS n JOIN mata_pelajaran AS m ON n.mapel_id = m.mapel_id WHERE m.nama = 'Matematika' AND n.nilai < n.kkm LIMIT 50,False,True,ok,0,join_salah,0.099
+49,sulit,Sekolah yang semua siswanya memiliki nilai di atas 70 pada IPA.,"SELECT sc.nama
+       FROM sekolah sc
+       WHERE NOT EXISTS (
+           SELECT 1 FROM siswa s JOIN nilai n ON n.siswa_id = s.siswa_id
+           JOIN mata_pelajaran mp ON mp.mapel_id = n.mapel_id
+           WHERE s.sekolah_id = sc.sekolah_id AND mp.nama = 'IPA' AND n.nilai <= 70
+       ) AND EXISTS (
+           SELECT 1 FROM siswa s JOIN nilai n ON n.siswa_id = s.siswa_id
+           JOIN mata_pelajaran mp ON mp.mapel_id = n.mapel_id
+           WHERE s.sekolah_id = sc.sekolah_id AND mp.nama = 'IPA'
+       )",,False,SELECT s.nama LIMIT 50,False,False,error,2,syntax_error,4.478
+50,sulit,Rata-rata nilai siswa laki-laki vs perempuan per mata pelajaran.,"SELECT mp.nama, s.jenis_kelamin, AVG(n.nilai) AS rata_nilai
+       FROM mata_pelajaran mp
+       JOIN nilai n ON n.mapel_id = mp.mapel_id
+       JOIN siswa s ON s.siswa_id = n.siswa_id
+       GROUP BY mp.nama, s.jenis_kelamin
+       ORDER BY mp.nama, s.jenis_kelamin",SELECT AVG(nilai) FROM nilai,False,"SELECT m.nama, s.jenis_kelamin, AVG(n.nilai) AS rata_rata_nilai FROM nilai AS n JOIN siswa AS s ON n.siswa_id = s.siswa_id JOIN mata_pelajaran AS m ON n.mapel_id = m.mapel_id GROUP BY m.nama, s.jenis_kelamin LIMIT 50",False,True,ok,0,kolom_salah,0.275
+51,sulit,Tahun masuk siswa yang paling sering.,"SELECT tahun_masuk, COUNT(*) AS jumlah FROM siswa GROUP BY tahun_masuk ORDER BY jumlah DESC LIMIT 1",,False,SELECT tahun_masuk FROM siswa GROUP BY tahun_masuk ORDER BY COUNT(*) DESC LIMIT 1,False,True,ok,0,kolom_salah,0.081
+52,sulit,Berapa rata-rata jumlah siswa per sekolah?,SELECT AVG(cnt) FROM (SELECT COUNT(*) AS cnt FROM siswa GROUP BY sekolah_id) t,SELECT COUNT(*) FROM siswa,False,SELECT AVG(jumlah_siswa) FROM (SELECT COUNT(*) AS jumlah_siswa FROM siswa GROUP BY sekolah_id) AS sub LIMIT 50,True,True,ok,0,benar,0.092
+53,sulit,Sekolah dengan guru paling sedikit.,"SELECT sc.nama, COUNT(g.guru_id) AS jumlah
+       FROM sekolah sc LEFT JOIN guru g ON g.sekolah_id = sc.sekolah_id
+       GROUP BY sc.nama ORDER BY jumlah ASC LIMIT 1",,False,SELECT s.nama LIMIT 50,False,False,error,2,syntax_error,4.18
+54,sulit,Kota dengan jumlah sekolah terbanyak.,"SELECT k.nama, COUNT(sc.sekolah_id) AS jumlah
+       FROM kota k JOIN sekolah sc ON sc.kota_id = k.kota_id
+       GROUP BY k.nama ORDER BY jumlah DESC LIMIT 1",SELECT COUNT(*) FROM sekolah,False,SELECT k.nama LIMIT 50,False,False,error,2,syntax_error,6.72
+55,ambigu,Siswa yang bagus.,SELECT nama FROM siswa LIMIT 10,,False,SELECT * FROM siswa LIMIT 50,False,True,ok,0,kolom_salah,0.075
+56,ambigu,Nilai bagus berapa?,SELECT nilai FROM nilai WHERE nilai >= 80 LIMIT 10,,False,SELECT COUNT(*) FROM nilai WHERE nilai >= kkm LIMIT 50,False,True,ok,0,agregasi_salah,0.095
+57,ambigu,Sekolah terbaik.,SELECT nama FROM sekolah LIMIT 1,,False,SELECT nama FROM sekolah ORDER BY akreditasi DESC LIMIT 1,False,True,ok,0,kolom_salah,0.074
+58,ambigu,Guru senior.,SELECT nama FROM guru ORDER BY tahun_masuk ASC LIMIT 5,,False,SELECT * FROM guru LIMIT 50,False,True,ok,0,kolom_salah,0.076
+59,ambigu,Kelas tinggi.,"SELECT kelas, COUNT(*) FROM siswa GROUP BY kelas ORDER BY kelas DESC LIMIT 3",,False,SELECT DISTINCT kelas FROM siswa ORDER BY kelas DESC LIMIT 1,False,True,ok,0,agregasi_salah,0.08
+60,ambigu,Mapel sulit.,SELECT nama FROM mata_pelajaran LIMIT 5,,False,SELECT nama FROM mata_pelajaran LIMIT 50,False,True,ok,0,kolom_salah,0.076
+61,ambigu,Siswa berprestasi.,SELECT s.nama FROM siswa s JOIN nilai n ON n.siswa_id=s.siswa_id GROUP BY s.nama ORDER BY AVG(n.nilai) DESC LIMIT 5,,False,"SELECT s.nama, s.kelas, s.sekolah_id FROM siswa AS s LIMIT 50",False,True,ok,1,halusinasi_tabel,0.702
+62,ambigu,Sekolah besar.,SELECT sc.nama FROM sekolah sc JOIN siswa s ON s.sekolah_id=sc.sekolah_id GROUP BY sc.nama ORDER BY COUNT(s.siswa_id) DESC LIMIT 5,,False,SELECT * FROM sekolah LIMIT 50,False,True,ok,0,join_salah,2.024
+63,ambigu,Nilai rendah.,SELECT nilai FROM nilai ORDER BY nilai ASC LIMIT 5,,False,SELECT * FROM nilai WHERE nilai < kkm LIMIT 50,False,True,ok,0,filter_salah,0.084
+64,ambigu,Guru baru.,SELECT nama FROM guru ORDER BY tahun_masuk DESC LIMIT 5,,False,SELECT * FROM guru ORDER BY tahun_masuk DESC LIMIT 50,False,True,ok,0,kolom_salah,0.075
+65,ambigu,Kota besar.,SELECT k.nama FROM kota k JOIN sekolah sc ON sc.kota_id=k.kota_id GROUP BY k.nama ORDER BY COUNT(sc.sekolah_id) DESC LIMIT 3,,False,SELECT nama FROM kota LIMIT 50,False,True,ok,0,join_salah,0.073
+66,ambigu,Provinsi kecil.,SELECT p.nama FROM provinsi p JOIN kota k ON k.provinsi_id=p.provinsi_id JOIN sekolah sc ON sc.kota_id=k.kota_id GROUP BY p.nama ORDER BY COUNT(sc.sekolah_id) ASC LIMIT 3,SELECT nama FROM provinsi,False,"SELECT p.nama FROM provinsi AS p JOIN kota AS k ON p.provinsi_id = k.provinsi_id GROUP BY p.provinsi_id, p.nama ORDER BY COUNT(k.kota_id) ASC LIMIT 1",False,True,ok,0,join_salah,0.083
+67,ambigu,Akreditasi rendah.,SELECT nama FROM sekolah WHERE akreditasi = 'C' LIMIT 5,SELECT COUNT(*) FROM sekolah WHERE akreditasi = 'A',False,SELECT * FROM sekolah WHERE akreditasi = 'C' LIMIT 50,False,True,ok,0,kolom_salah,0.078
+68,ambigu,Siswa muda.,SELECT nama FROM siswa ORDER BY tanggal_lahir DESC LIMIT 5,,False,SELECT * FROM siswa ORDER BY tanggal_lahir DESC LIMIT 50,False,True,ok,0,kolom_salah,0.079
+69,ambigu,Nilai rata-rata.,SELECT AVG(nilai) FROM nilai,SELECT AVG(nilai) FROM nilai,True,SELECT AVG(nilai) FROM nilai LIMIT 50,True,True,ok,0,benar,0.116
+85,sedang,Rata-rata nilai mata pelajaran Matematika.,SELECT AVG(n.nilai) FROM nilai n JOIN mata_pelajaran mp ON mp.mapel_id = n.mapel_id WHERE mp.nama = 'Matematika',SELECT AVG(nilai) FROM nilai,False,SELECT AVG(n.nilai) FROM nilai AS n JOIN mata_pelajaran AS m ON n.mapel_id = m.mapel_id WHERE m.nama = 'Matematika' LIMIT 50,True,True,ok,0,benar,0.096
+86,sedang,Berapa nilai di bawah KKM pada Matematika?,SELECT COUNT(*) FROM nilai n JOIN mata_pelajaran mp ON mp.mapel_id = n.mapel_id WHERE mp.nama = 'Matematika' AND n.nilai < n.kkm,,False,SELECT COUNT(*) FROM nilai AS n JOIN mata_pelajaran AS m ON n.mapel_id = m.mapel_id WHERE m.nama = 'Matematika' AND n.nilai < n.kkm LIMIT 50,True,True,ok,0,benar,0.085
+87,sedang,Rata-rata nilai mata pelajaran Bahasa Indonesia.,SELECT AVG(n.nilai) FROM nilai n JOIN mata_pelajaran mp ON mp.mapel_id = n.mapel_id WHERE mp.nama = 'Bahasa Indonesia',SELECT AVG(nilai) FROM nilai,False,SELECT AVG(n.nilai) FROM nilai AS n JOIN mata_pelajaran AS m ON n.mapel_id = m.mapel_id WHERE m.nama = 'Bahasa Indonesia' LIMIT 50,True,True,ok,0,benar,0.095
+88,sedang,Berapa nilai di bawah KKM pada Bahasa Indonesia?,SELECT COUNT(*) FROM nilai n JOIN mata_pelajaran mp ON mp.mapel_id = n.mapel_id WHERE mp.nama = 'Bahasa Indonesia' AND n.nilai < n.kkm,,False,SELECT COUNT(*) FROM nilai AS n JOIN mata_pelajaran AS m ON n.mapel_id = m.mapel_id WHERE m.nama = 'Bahasa Indonesia' AND n.nilai < n.kkm LIMIT 50,True,True,ok,0,benar,0.084
+89,sedang,Rata-rata nilai mata pelajaran IPA.,SELECT AVG(n.nilai) FROM nilai n JOIN mata_pelajaran mp ON mp.mapel_id = n.mapel_id WHERE mp.nama = 'IPA',SELECT AVG(nilai) FROM nilai,False,SELECT AVG(n.nilai) FROM nilai AS n JOIN mata_pelajaran AS m ON n.mapel_id = m.mapel_id WHERE m.nama = 'IPA' LIMIT 50,True,True,ok,0,benar,0.201
+90,sedang,Berapa nilai di bawah KKM pada IPA?,SELECT COUNT(*) FROM nilai n JOIN mata_pelajaran mp ON mp.mapel_id = n.mapel_id WHERE mp.nama = 'IPA' AND n.nilai < n.kkm,,False,SELECT COUNT(*) FROM nilai AS n JOIN mata_pelajaran AS m ON n.mapel_id = m.mapel_id WHERE m.nama = 'IPA' AND n.nilai < n.kkm LIMIT 50,True,True,ok,0,benar,0.085
+91,sedang,Rata-rata nilai mata pelajaran IPS.,SELECT AVG(n.nilai) FROM nilai n JOIN mata_pelajaran mp ON mp.mapel_id = n.mapel_id WHERE mp.nama = 'IPS',SELECT AVG(nilai) FROM nilai,False,SELECT AVG(n.nilai) FROM nilai AS n JOIN mata_pelajaran AS m ON n.mapel_id = m.mapel_id WHERE m.nama = 'IPS' LIMIT 50,True,True,ok,0,benar,0.096
+92,sedang,Berapa nilai di bawah KKM pada IPS?,SELECT COUNT(*) FROM nilai n JOIN mata_pelajaran mp ON mp.mapel_id = n.mapel_id WHERE mp.nama = 'IPS' AND n.nilai < n.kkm,,False,SELECT COUNT(*) FROM nilai AS n JOIN mata_pelajaran AS m ON n.mapel_id = m.mapel_id WHERE m.nama = 'IPS' AND n.nilai < n.kkm LIMIT 50,True,True,ok,0,benar,0.083
+93,sedang,Rata-rata nilai mata pelajaran Bahasa Inggris.,SELECT AVG(n.nilai) FROM nilai n JOIN mata_pelajaran mp ON mp.mapel_id = n.mapel_id WHERE mp.nama = 'Bahasa Inggris',SELECT AVG(nilai) FROM nilai,False,SELECT AVG(n.nilai) FROM nilai AS n JOIN mata_pelajaran AS m ON n.mapel_id = m.mapel_id WHERE m.nama = 'Bahasa Inggris' LIMIT 50,True,True,ok,0,benar,0.098
+94,sedang,Berapa nilai di bawah KKM pada Bahasa Inggris?,SELECT COUNT(*) FROM nilai n JOIN mata_pelajaran mp ON mp.mapel_id = n.mapel_id WHERE mp.nama = 'Bahasa Inggris' AND n.nilai < n.kkm,,False,SELECT COUNT(*) FROM nilai AS n JOIN mata_pelajaran AS m ON n.mapel_id = m.mapel_id WHERE m.nama = 'Bahasa Inggris' AND n.nilai < n.kkm LIMIT 50,True,True,ok,0,benar,0.086
+95,sedang,Rata-rata nilai mata pelajaran Fisika.,SELECT AVG(n.nilai) FROM nilai n JOIN mata_pelajaran mp ON mp.mapel_id = n.mapel_id WHERE mp.nama = 'Fisika',SELECT AVG(nilai) FROM nilai,False,SELECT AVG(n.nilai) FROM nilai AS n JOIN mata_pelajaran AS m ON n.mapel_id = m.mapel_id WHERE m.nama = 'Fisika' LIMIT 50,True,True,ok,0,benar,0.098
+96,sedang,Berapa nilai di bawah KKM pada Fisika?,SELECT COUNT(*) FROM nilai n JOIN mata_pelajaran mp ON mp.mapel_id = n.mapel_id WHERE mp.nama = 'Fisika' AND n.nilai < n.kkm,,False,SELECT COUNT(*) FROM nilai AS n JOIN mata_pelajaran AS m ON n.mapel_id = m.mapel_id WHERE m.nama = 'Fisika' AND n.nilai < n.kkm LIMIT 50,True,True,ok,0,benar,0.084
+97,sedang,Rata-rata nilai mata pelajaran Kimia.,SELECT AVG(n.nilai) FROM nilai n JOIN mata_pelajaran mp ON mp.mapel_id = n.mapel_id WHERE mp.nama = 'Kimia',SELECT AVG(nilai) FROM nilai,False,SELECT AVG(n.nilai) FROM nilai AS n JOIN mata_pelajaran AS m ON n.mapel_id = m.mapel_id WHERE m.nama = 'Kimia' LIMIT 50,True,True,ok,0,benar,0.102
+98,sedang,Berapa nilai di bawah KKM pada Kimia?,SELECT COUNT(*) FROM nilai n JOIN mata_pelajaran mp ON mp.mapel_id = n.mapel_id WHERE mp.nama = 'Kimia' AND n.nilai < n.kkm,,False,SELECT COUNT(*) FROM nilai AS n JOIN mata_pelajaran AS m ON n.mapel_id = m.mapel_id WHERE m.nama = 'Kimia' AND n.nilai < n.kkm LIMIT 50,True,True,ok,0,benar,0.086
+99,sedang,Rata-rata nilai mata pelajaran Biologi.,SELECT AVG(n.nilai) FROM nilai n JOIN mata_pelajaran mp ON mp.mapel_id = n.mapel_id WHERE mp.nama = 'Biologi',SELECT AVG(nilai) FROM nilai,False,SELECT AVG(n.nilai) FROM nilai AS n JOIN mata_pelajaran AS m ON n.mapel_id = m.mapel_id WHERE m.nama = 'Biologi' LIMIT 50,True,True,ok,0,benar,0.1
+100,sedang,Berapa nilai di bawah KKM pada Biologi?,SELECT COUNT(*) FROM nilai n JOIN mata_pelajaran mp ON mp.mapel_id = n.mapel_id WHERE mp.nama = 'Biologi' AND n.nilai < n.kkm,,False,SELECT COUNT(*) FROM nilai AS n JOIN mata_pelajaran AS m ON n.mapel_id = m.mapel_id WHERE m.nama = 'Biologi' AND n.nilai < n.kkm LIMIT 50,True,True,ok,0,benar,0.088
+101,sedang,Berapa jumlah siswa di provinsi DKI Jakarta?,SELECT COUNT(s.siswa_id) FROM siswa s JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id JOIN kota k ON k.kota_id = sc.kota_id JOIN provinsi pr ON pr.provinsi_id = k.provinsi_id WHERE pr.nama = 'DKI Jakarta',SELECT COUNT(*) FROM siswa,False,SELECT COUNT(*) FROM siswa AS s JOIN sekolah AS sk ON s.sekolah_id = sk.sekolah_id JOIN kota AS k ON sk.kota_id = k.kota_id JOIN provinsi AS p ON k.provinsi_id = p.provinsi_id WHERE p.nama = 'DKI Jakarta' LIMIT 50,True,True,ok,0,benar,0.092
+102,sedang,Berapa jumlah sekolah di provinsi DKI Jakarta?,SELECT COUNT(sc.sekolah_id) FROM sekolah sc JOIN kota k ON k.kota_id = sc.kota_id JOIN provinsi pr ON pr.provinsi_id = k.provinsi_id WHERE pr.nama = 'DKI Jakarta',SELECT COUNT(*) FROM sekolah,False,SELECT COUNT(*) FROM sekolah AS s JOIN kota AS k ON s.kota_id = k.kota_id JOIN provinsi AS p ON k.provinsi_id = p.provinsi_id WHERE p.nama = 'DKI Jakarta' LIMIT 50,True,True,ok,0,benar,0.082
+103,sedang,Berapa jumlah siswa di provinsi Jawa Barat?,SELECT COUNT(s.siswa_id) FROM siswa s JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id JOIN kota k ON k.kota_id = sc.kota_id JOIN provinsi pr ON pr.provinsi_id = k.provinsi_id WHERE pr.nama = 'Jawa Barat',SELECT COUNT(*) FROM siswa,False,SELECT COUNT(*) FROM siswa AS s JOIN sekolah AS sk ON s.sekolah_id = sk.sekolah_id JOIN kota AS k ON sk.kota_id = k.kota_id JOIN provinsi AS p ON k.provinsi_id = p.provinsi_id WHERE p.nama = 'Jawa Barat' LIMIT 50,True,True,ok,0,benar,0.173
+104,sedang,Berapa jumlah sekolah di provinsi Jawa Barat?,SELECT COUNT(sc.sekolah_id) FROM sekolah sc JOIN kota k ON k.kota_id = sc.kota_id JOIN provinsi pr ON pr.provinsi_id = k.provinsi_id WHERE pr.nama = 'Jawa Barat',SELECT COUNT(*) FROM sekolah,False,SELECT COUNT(*) FROM sekolah AS s JOIN kota AS k ON s.kota_id = k.kota_id JOIN provinsi AS p ON k.provinsi_id = p.provinsi_id WHERE p.nama = 'Jawa Barat' LIMIT 50,True,True,ok,0,benar,0.078
+105,sedang,Berapa jumlah siswa di provinsi Jawa Tengah?,SELECT COUNT(s.siswa_id) FROM siswa s JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id JOIN kota k ON k.kota_id = sc.kota_id JOIN provinsi pr ON pr.provinsi_id = k.provinsi_id WHERE pr.nama = 'Jawa Tengah',SELECT COUNT(*) FROM siswa,False,SELECT COUNT(*) FROM siswa AS s JOIN sekolah AS sk ON s.sekolah_id = sk.sekolah_id JOIN kota AS k ON sk.kota_id = k.kota_id JOIN provinsi AS p ON k.provinsi_id = p.provinsi_id WHERE p.nama = 'Jawa Tengah' LIMIT 50,True,True,ok,0,benar,0.083
+106,sedang,Berapa jumlah sekolah di provinsi Jawa Tengah?,SELECT COUNT(sc.sekolah_id) FROM sekolah sc JOIN kota k ON k.kota_id = sc.kota_id JOIN provinsi pr ON pr.provinsi_id = k.provinsi_id WHERE pr.nama = 'Jawa Tengah',SELECT COUNT(*) FROM sekolah,False,SELECT COUNT(*) FROM sekolah AS s JOIN kota AS k ON s.kota_id = k.kota_id JOIN provinsi AS p ON k.provinsi_id = p.provinsi_id WHERE p.nama = 'Jawa Tengah' LIMIT 50,True,True,ok,0,benar,0.082
+107,sedang,Berapa jumlah siswa di provinsi Jawa Timur?,SELECT COUNT(s.siswa_id) FROM siswa s JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id JOIN kota k ON k.kota_id = sc.kota_id JOIN provinsi pr ON pr.provinsi_id = k.provinsi_id WHERE pr.nama = 'Jawa Timur',SELECT COUNT(*) FROM siswa,False,SELECT COUNT(*) FROM siswa AS s JOIN sekolah AS sk ON s.sekolah_id = sk.sekolah_id JOIN kota AS k ON sk.kota_id = k.kota_id JOIN provinsi AS p ON k.provinsi_id = p.provinsi_id WHERE p.nama = 'Jawa Timur' LIMIT 50,True,True,ok,0,benar,0.084
+108,sedang,Berapa jumlah sekolah di provinsi Jawa Timur?,SELECT COUNT(sc.sekolah_id) FROM sekolah sc JOIN kota k ON k.kota_id = sc.kota_id JOIN provinsi pr ON pr.provinsi_id = k.provinsi_id WHERE pr.nama = 'Jawa Timur',SELECT COUNT(*) FROM sekolah,False,SELECT COUNT(*) FROM sekolah AS s JOIN kota AS k ON s.kota_id = k.kota_id JOIN provinsi AS p ON k.provinsi_id = p.provinsi_id WHERE p.nama = 'Jawa Timur' LIMIT 50,True,True,ok,0,benar,0.077
+109,sedang,Berapa jumlah siswa di provinsi Banten?,SELECT COUNT(s.siswa_id) FROM siswa s JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id JOIN kota k ON k.kota_id = sc.kota_id JOIN provinsi pr ON pr.provinsi_id = k.provinsi_id WHERE pr.nama = 'Banten',SELECT COUNT(*) FROM siswa,False,SELECT COUNT(*) FROM siswa AS s JOIN sekolah AS sk ON s.sekolah_id = sk.sekolah_id JOIN kota AS k ON sk.kota_id = k.kota_id JOIN provinsi AS p ON k.provinsi_id = p.provinsi_id WHERE p.nama = 'Banten' LIMIT 50,True,True,ok,0,benar,0.083
+110,sedang,Berapa jumlah sekolah di provinsi Banten?,SELECT COUNT(sc.sekolah_id) FROM sekolah sc JOIN kota k ON k.kota_id = sc.kota_id JOIN provinsi pr ON pr.provinsi_id = k.provinsi_id WHERE pr.nama = 'Banten',SELECT COUNT(*) FROM sekolah,False,SELECT COUNT(*) FROM sekolah AS s JOIN kota AS k ON s.kota_id = k.kota_id JOIN provinsi AS p ON k.provinsi_id = p.provinsi_id WHERE p.nama = 'Banten' LIMIT 50,True,True,ok,0,benar,0.075
+111,sedang,Berapa jumlah siswa di provinsi DI Yogyakarta?,SELECT COUNT(s.siswa_id) FROM siswa s JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id JOIN kota k ON k.kota_id = sc.kota_id JOIN provinsi pr ON pr.provinsi_id = k.provinsi_id WHERE pr.nama = 'DI Yogyakarta',SELECT COUNT(*) FROM siswa,False,SELECT COUNT(*) FROM siswa AS s JOIN sekolah AS sk ON s.sekolah_id = sk.sekolah_id JOIN kota AS k ON sk.kota_id = k.kota_id JOIN provinsi AS p ON k.provinsi_id = p.provinsi_id WHERE p.nama = 'DI Yogyakarta' LIMIT 50,True,True,ok,0,benar,0.083
+112,sedang,Berapa jumlah sekolah di provinsi DI Yogyakarta?,SELECT COUNT(sc.sekolah_id) FROM sekolah sc JOIN kota k ON k.kota_id = sc.kota_id JOIN provinsi pr ON pr.provinsi_id = k.provinsi_id WHERE pr.nama = 'DI Yogyakarta',SELECT COUNT(*) FROM sekolah,False,SELECT COUNT(*) FROM sekolah AS s JOIN kota AS k ON s.kota_id = k.kota_id JOIN provinsi AS p ON k.provinsi_id = p.provinsi_id WHERE p.nama = 'DI Yogyakarta' LIMIT 50,True,True,ok,0,benar,0.078
+113,sedang,Berapa siswa di kota Bandung?,SELECT COUNT(s.siswa_id) FROM siswa s JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id JOIN kota k ON k.kota_id = sc.kota_id WHERE k.nama = 'Bandung',,False,SELECT COUNT(*) FROM siswa AS s JOIN sekolah AS sk ON s.sekolah_id = sk.sekolah_id JOIN kota AS k ON sk.kota_id = k.kota_id WHERE k.nama = 'Bandung' LIMIT 50,True,True,ok,0,benar,0.074
+114,sedang,Berapa siswa di kota Surabaya?,SELECT COUNT(s.siswa_id) FROM siswa s JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id JOIN kota k ON k.kota_id = sc.kota_id WHERE k.nama = 'Surabaya',,False,SELECT COUNT(*) FROM siswa AS s JOIN sekolah AS sk ON s.sekolah_id = sk.sekolah_id JOIN kota AS k ON sk.kota_id = k.kota_id WHERE k.nama = 'Surabaya' LIMIT 50,True,True,ok,0,benar,0.072
+115,sedang,Berapa siswa di kota Semarang?,SELECT COUNT(s.siswa_id) FROM siswa s JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id JOIN kota k ON k.kota_id = sc.kota_id WHERE k.nama = 'Semarang',,False,SELECT COUNT(*) FROM siswa AS s JOIN sekolah AS sk ON s.sekolah_id = sk.sekolah_id JOIN kota AS k ON sk.kota_id = k.kota_id WHERE k.nama = 'Semarang' LIMIT 50,True,True,ok,0,benar,0.073
+116,sedang,Berapa siswa di kota Yogyakarta?,SELECT COUNT(s.siswa_id) FROM siswa s JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id JOIN kota k ON k.kota_id = sc.kota_id WHERE k.nama = 'Yogyakarta',,False,SELECT COUNT(*) FROM siswa AS s JOIN sekolah AS sk ON s.sekolah_id = sk.sekolah_id JOIN kota AS k ON sk.kota_id = k.kota_id WHERE k.nama = 'Yogyakarta' LIMIT 50,True,True,ok,0,benar,0.075
+117,sedang,Berapa siswa di kota Malang?,SELECT COUNT(s.siswa_id) FROM siswa s JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id JOIN kota k ON k.kota_id = sc.kota_id WHERE k.nama = 'Malang',,False,SELECT COUNT(*) FROM siswa AS s JOIN sekolah AS sk ON s.sekolah_id = sk.sekolah_id JOIN kota AS k ON sk.kota_id = k.kota_id WHERE k.nama = 'Malang' LIMIT 50,True,True,ok,0,benar,0.072
+118,sedang,Berapa siswa di kota Bekasi?,SELECT COUNT(s.siswa_id) FROM siswa s JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id JOIN kota k ON k.kota_id = sc.kota_id WHERE k.nama = 'Bekasi',,False,SELECT COUNT(*) FROM siswa AS s JOIN sekolah AS sk ON s.sekolah_id = sk.sekolah_id JOIN kota AS k ON sk.kota_id = k.kota_id WHERE k.nama = 'Bekasi' LIMIT 50,True,True,ok,0,benar,0.184
+119,sedang,Rata-rata nilai siswa jenjang SD.,SELECT AVG(n.nilai) FROM nilai n JOIN siswa s ON s.siswa_id = n.siswa_id JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id WHERE sc.jenjang = 'SD',SELECT AVG(nilai) FROM nilai,False,SELECT AVG(nilai) FROM siswa LIMIT 50,False,False,error,2,halusinasi_tabel,1.254
+120,mudah,Berapa siswa jenjang SD?,SELECT COUNT(*) FROM siswa s JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id WHERE sc.jenjang = 'SD',,False,SELECT COUNT(*) FROM siswa AS s JOIN sekolah AS sk ON s.sekolah_id = sk.sekolah_id WHERE sk.jenjang = 'SD' LIMIT 50,True,True,ok,0,benar,0.083
+121,sedang,Rata-rata nilai siswa jenjang SMP.,SELECT AVG(n.nilai) FROM nilai n JOIN siswa s ON s.siswa_id = n.siswa_id JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id WHERE sc.jenjang = 'SMP',SELECT AVG(nilai) FROM nilai,False,SELECT AVG(nilai) FROM siswa LIMIT 50,False,False,error,2,halusinasi_tabel,4.34
+122,mudah,Berapa siswa jenjang SMP?,SELECT COUNT(*) FROM siswa s JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id WHERE sc.jenjang = 'SMP',,False,SELECT COUNT(*) FROM siswa AS s JOIN sekolah AS sk ON s.sekolah_id = sk.sekolah_id WHERE sk.jenjang = 'SMP' LIMIT 50,True,True,ok,0,benar,0.078
+123,sedang,Rata-rata nilai siswa jenjang SMA.,SELECT AVG(n.nilai) FROM nilai n JOIN siswa s ON s.siswa_id = n.siswa_id JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id WHERE sc.jenjang = 'SMA',SELECT AVG(nilai) FROM nilai,False,SELECT AVG(nilai) FROM siswa LIMIT 50,False,False,error,2,halusinasi_tabel,6.589
+124,mudah,Berapa siswa jenjang SMA?,SELECT COUNT(*) FROM siswa s JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id WHERE sc.jenjang = 'SMA',,False,SELECT COUNT(*) FROM siswa AS s JOIN sekolah AS sk ON s.sekolah_id = sk.sekolah_id WHERE sk.jenjang = 'SMA' LIMIT 50,True,True,ok,0,benar,0.681
+125,sedang,Rata-rata nilai siswa jenjang SMK.,SELECT AVG(n.nilai) FROM nilai n JOIN siswa s ON s.siswa_id = n.siswa_id JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id WHERE sc.jenjang = 'SMK',SELECT AVG(nilai) FROM nilai,False,SELECT AVG(nilai) FROM siswa LIMIT 50,False,False,error,2,halusinasi_tabel,6.339
+126,mudah,Berapa siswa jenjang SMK?,SELECT COUNT(*) FROM siswa s JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id WHERE sc.jenjang = 'SMK',,False,SELECT COUNT(*) FROM siswa AS s JOIN sekolah AS sk ON s.sekolah_id = sk.sekolah_id WHERE sk.jenjang = 'SMK' LIMIT 50,True,True,ok,0,benar,2.078

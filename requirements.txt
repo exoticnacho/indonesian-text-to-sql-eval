@@ -1,0 +1,16 @@
+# Versi akan dipin setelah instalasi pertama berhasil.
+pandas
+numpy
+sqlalchemy
+psycopg2-binary
+python-dotenv
+sqlglot
+langgraph
+langchain
+langchain-google-genai
+langchain-groq
+openai
+sentence-transformers
+chromadb
+streamlit
+pytest
