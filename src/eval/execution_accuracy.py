@@ -14,7 +14,10 @@ def run_sql(engine, sql: str) -> tuple[bool, list[dict], str]:
     if not safe:
         return False, [], validated
     try:
+        from src.config import with_timeout
+
         with engine.connect() as conn:
+            with_timeout(conn)
             rows = conn.execute(text(validated)).fetchall()
             return True, [dict(r._mapping) for r in rows], ""
     except Exception as e:  # noqa: BLE001

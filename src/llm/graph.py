@@ -26,6 +26,8 @@ class State(TypedDict, total=False):
     attempts: int
     final_sql: str
     status: str
+    _tokens: int
+    _cost: float
 
 
 SCHEMA_TEXT = """
@@ -106,6 +108,8 @@ def generate(state: State) -> State:
     cached = cache_get(question, str(_client_instance().ref), 0.0)
     if cached is not None:
         state["sql"] = cached.get("sql", "")
+        state["_tokens"] = cached.get("tokens", 0)
+        state["_cost"] = cached.get("cost", 0.0)
         return state
 
     examples_text = ""
@@ -127,15 +131,25 @@ Aturan:
 
 Pertanyaan: {question}
 SQL:"""
+    client = _client_instance()
+    client.last_tokens = 0
+    client.last_cost_usd = 0.0
     try:
-        raw = _client_instance().complete(prompt)
+        raw = client.complete(prompt)
         sql = _extract_sql(raw)
     except Exception as e:  # noqa: BLE001
         sql = ""
         state["error"] = str(e)
     state["sql"] = sql
+    state["_tokens"] = client.last_tokens
+    state["_cost"] = client.last_cost_usd
     if sql:
-        cache_put(question, str(_client_instance().ref), {"sql": sql}, 0.0)
+        cache_put(
+            question,
+            str(client.ref),
+            {"sql": sql, "tokens": client.last_tokens, "cost": client.last_cost_usd},
+            0.0,
+        )
     return state
 
 
@@ -154,8 +168,11 @@ def execute(state: State) -> State:
     try:
         from sqlalchemy import text
 
+        from src.config import with_timeout
+
         engine = _get_engine()
         with engine.connect() as conn:
+            with_timeout(conn)
             rows = conn.execute(text(validated)).fetchall()
             state["result"] = [dict(r._mapping) for r in rows[:50]]
             state["error"] = ""
@@ -174,11 +191,16 @@ def repair(state: State) -> State:
         state["status"] = "failed"
         return state
     prompt = build_repair_prompt(state["question"], state.get("sql", ""), state.get("error", ""))
+    client = _client_instance()
+    client.last_tokens = 0
+    client.last_cost_usd = 0.0
     try:
-        raw = _client_instance().complete(prompt)
+        raw = client.complete(prompt)
         new_sql = _extract_sql(raw)
         state["sql"] = new_sql
         state["attempts"] = attempts + 1
+        state["_tokens"] = state.get("_tokens", 0) + client.last_tokens
+        state["_cost"] = state.get("_cost", 0.0) + client.last_cost_usd
     except Exception as e:  # noqa: BLE001
         state["error"] = str(e)
         state["status"] = "failed"

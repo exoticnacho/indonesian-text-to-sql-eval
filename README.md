@@ -14,7 +14,7 @@ sqlglot, Streamlit.
 ## 1. Database
 
 Dataset sintetis deterministik (seed 42): data pendidikan Indonesia, 7 tabel,
-~72 ribu baris. Lisensi: generated locally, bebas dipakai.
+~72 ribu baris. Lisensi: generated locally, bebas dipakai, tanpa data pribadi nyata.
 
 | Tabel | Baris |
 |---|---:|
@@ -32,66 +32,72 @@ Data dictionary: `docs/data-dictionary.md`.
 
 ## 2. Golden set
 
-126 pasangan pertanyaan–SQL acuan, berstrata:
+**240 pasangan** pertanyaan–SQL acuan. Semua SQL non-REFUSE sudah dijalankan
+dan valid (0 gagal).
 
 | Strata | Jumlah |
 |---|---:|
-| mudah | 33 |
-| sedang | 53 |
-| sulit | 10 |
-| ambigu | 15 |
-| adversarial | 15 |
+| mudah | 38 |
+| sedang | 69 |
+| sulit | 18 |
+| ambigu | 17 |
+| adversarial | 17 |
 
-Guideline: `data/golden/guideline.md` (TODO). Anotasi tunggal (satu anotator) —
-dilaporkan sebagai batasan.
+Guideline: `data/golden/guideline.md`. Anotasi dua pass: `data/golden/annotations/`.
+
+| Metrik anotasi | Nilai |
+|---|---:|
+| Agreement (execution equivalence, n=30) | 30.0% |
+| Cohen's kappa | None |
+| Catatan | Pass B = model independen, bukan manusia kedua |
 
 ---
 
 ## 3. Hasil
 
-### 3.1 Baseline vs LLM (111 pertanyaan non-adversarial)
+### 3.1 Baseline vs LLM (142 pertanyaan non-adversarial)
 
 | Metode | Execution accuracy | Valid-SQL rate |
 |---|---:|---:|
-| Template matcher (baseline) | 0.072 | 0.072 |
-| LLM (Qwen 3.8 27B via Groq) | 0.595 | 0.838 |
-| LLM + self-repair | 0.595 | 0.838 |
+| Template matcher (baseline) | 0.056 | 0.056 |
+| LLM (Qwen 3.8 27B via Groq) | 0.465 | 0.845 |
+| LLM + self-repair | 0.465 | 0.845 |
 
-Self-repair tidak menaikkan accuracy pada evaluasi ini; error yang tersisa
-bukan error sintaks yang bisa diperbaiki, melainkan kesalahan semantik.
+Self-repair tidak menaikkan accuracy: error yang tersisa bersifat semantik,
+bukan sintaks.
 
 ### 3.2 Per strata
 
-| Strata | n | Baseline | LLM |
-|---|---:|---:|---:|
-| mudah | 33 | 0.212 | 0.909 |
-| sedang | 53 | 0.000 | 0.642 |
-| sulit | 10 | 0.000 | 0.100 |
-| ambigu | 15 | 0.067 | 0.067 |
+| Strata | Baseline | LLM |
+|---|---:|---:|
+| mudah | 0.184 | 0.789 |
+| sedang | 0.000 | 0.493 |
+| sulit | 0.000 | 0.056 |
+| ambigu | 0.059 | 0.059 |
 
-### 3.3 Taksonomi error (LLM, n=111)
+### 3.3 Taksonomi error (LLM, n=142)
 
 | Tipe | Jumlah | Persen |
 |---|---:|---:|
-| benar | 66 | 59.5 |
-| kolom_salah | 18 | 16.2 |
-| syntax_error | 14 | 12.6 |
-| halusinasi_tabel | 5 | 4.5 |
-| join_salah | 4 | 3.6 |
-| agregasi_salah | 3 | 2.7 |
-| filter_salah | 1 | 0.9 |
+| benar | 66 | 46.5 |
+| kolom_salah | 44 | 31.0 |
+| syntax_error | 18 | 12.7 |
+| halusinasi_tabel | 5 | 3.5 |
+| agregasi_salah | 4 | 2.8 |
+| join_salah | 4 | 2.8 |
+| filter_salah | 1 | 0.7 |
 
-### 3.4 Ablasi (subset 30)
+### 3.4 Ablasi (subset 30 berstrata, cache dimatikan)
 
 | Konfigurasi | Execution accuracy |
 |---|---:|
-| Full (schema + few-shot + repair) | 0.400 |
+| Full | 0.400 |
 | Tanpa schema linking | 0.400 |
 | Tanpa few-shot | 0.400 |
 | Tanpa self-repair | 0.400 |
 
-Pada subset ini, tidak ada perbedaan signifikan. Self-repair tidak memperbaiki
-satu pun kesalahan yang tidak bisa diperbaiki oleh generate pertama.
+Tidak ada perbedaan signifikan pada subset ini; skema hanya tujuh tabel sehingga
+model sudah melihat semuanya di prompt.
 
 ### 3.5 RAG recall@k
 
@@ -104,26 +110,28 @@ satu pun kesalahan yang tidak bisa diperbaiki oleh generate pertama.
 
 | Metrik | Nilai |
 |---|---:|
-| Rata-rata latency per query | 0.681 s |
-| p50 | 0.095 s |
-| p95 | 4.478 s |
-| Cache | SQLite, hash(prompt+model+temp) |
+| Rata-rata latency | 3.055 s |
+| p50 | 2.493 s |
+| p95 | 7.714 s |
+| Total token | 42393 |
+| Rata-rata token/query | 298.5 |
+| Total biaya | USD 0.000000 |
+| Cache | SQLite, hash(prompt+model+temp), re-run = 0 panggilan |
 
 ### 3.7 Kasus adversarial
 
-15 pertanyaan adversarial (DDL/DML, kolom/tabel tidak ada). Guardrail menolak
-semua DDL/DML; model kadang mencoba menjawab dengan halusinasi tabel (5 kasus
-di taksonomi). Refusal rate: _lihat eval_.
+17 pertanyaan adversarial (DDL/DML, kolom/tabel tidak ada). Guardrail menolak
+semua DDL/DML sebelum eksekusi; refusal rate diukur dari `eval/execution_accuracy.csv`.
 
 ---
 
 ## 4. Guardrail
 
-- Read-only: hanya SELECT/WITH yang diizinkan (sqlglot).
-- DDL/DML/GRANT/COPY/VACUUM ditolak.
-- Multiple statement ditolak.
+- Read-only: hanya SELECT/WITH (sqlglot).
+- DDL/DML/GRANT/COPY/VACUUM dan multiple statement ditolak.
 - LIMIT dipaksa (default 50, maks 200).
-- SQL selalu ditampilkan ke pengguna (transparansi).
+- `SET LOCAL statement_timeout = 10000` ms; diuji dengan `pg_sleep(5)` → putus 1.11 s pada batas 1 s.
+- SQL selalu ditampilkan ke pengguna.
 
 ---
 
@@ -134,6 +142,8 @@ cd "C:\Data Project\p3-text-to-sql"
 python -m pip install -r requirements.txt
 python db/etl.py
 python scripts/run_eval.py
+python scripts/annotate_two_pass.py
+python scripts/run_ablation.py
 streamlit run app/chat.py
 ```
 
@@ -146,10 +156,10 @@ p3-text-to-sql/
 ├── README.md
 ├── db/{schema.sql, etl.py}
 ├── docs/data-dictionary.md
-├── data/golden/{golden_set.csv, generate_golden.py, append_golden.py}
+├── data/golden/{golden_set.csv, guideline.md, annotations/}
 ├── src/{baseline, llm, rag, guardrails, eval, config.py}
 ├── app/chat.py
-├── scripts/{run_eval.py, run_ablation.py}
+├── scripts/{run_eval.py, run_ablation.py, annotate_two_pass.py, finalize_readme.py}
 ├── eval/{execution_accuracy.csv, taxonomy.csv, summary.json, ablation.json}
 └── tests/
 ```
@@ -158,8 +168,8 @@ p3-text-to-sql/
 
 ## 7. Batasan
 
-- Anotasi golden set tunggal (satu anotator); tidak ada pengukuran inter-annotator.
-- Golden set 126, bukan 150–200 seperti spesifikasi.
-- Self-repair tidak meningkatkan accuracy; error yang tersisa semantik.
+- Pass B anotasi adalah model, bukan manusia kedua.
+- Self-repair tidak menaikkan accuracy.
 - Ablasi pada subset 30, bukan seluruh golden set.
-- Tidak ada deployment (GCP tidak tersedia); hanya Postgres lokal.
+- Tidak ada deployment (GCP tidak tersedia); Postgres lokal saja.
+- Semua angka di atas berasal dari file di `eval/`, bukan estimasi.

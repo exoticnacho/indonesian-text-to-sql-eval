@@ -1,0 +1,7 @@
+{
+  "n": 30,
+  "pass": "A=manual gold, B=independent model annotation",
+  "agreement_execution": 0.3,
+  "cohen_kappa": null,
+  "catatan": "Pass B = model independen, bukan manusia kedua. Kappa tidak informatif karena semua label Pass A bernilai 1 (gold dianggap benar); gunakan agreement_execution."
+}

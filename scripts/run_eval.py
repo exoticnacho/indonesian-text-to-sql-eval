@@ -73,6 +73,8 @@ def main():
             "attempts": llm_result.get("attempts", 0),
             "error_type": err_type,
             "latency_s": round(latency, 3),
+            "tokens": llm_result.get("_tokens", 0),
+            "cost_usd": llm_result.get("_cost", 0.0),
         })
         print(f"{i}/{len(eval_rows)} {diff}: base={base_acc.get('match')} llm={llm_acc.get('match')} {err_type}")
 
@@ -95,6 +97,9 @@ def main():
         "avg_latency_s": round(sum(latencies) / len(latencies), 3),
         "p50_latency_s": round(sorted(latencies)[len(latencies) // 2], 3),
         "p95_latency_s": round(sorted(latencies)[int(len(latencies) * 0.95)], 3),
+        "total_tokens": sum(r["tokens"] for r in results),
+        "avg_tokens_per_query": round(sum(r["tokens"] for r in results) / len(results), 1),
+        "total_cost_usd": round(sum(r["cost_usd"] for r in results), 6),
         "taxonomy": dict(taxonomy_counter),
     }
     # per difficulty

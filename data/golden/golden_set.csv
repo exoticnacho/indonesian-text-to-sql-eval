@@ -79,24 +79,16 @@ id,question,gold_sql,difficulty,category,notes
 44,Sekolah berakreditasi A di Jawa Barat.,"SELECT sc.nama FROM sekolah sc JOIN kota k ON k.kota_id = sc.kota_id
        JOIN provinsi p ON p.provinsi_id = k.provinsi_id
        WHERE sc.akreditasi = 'A' AND p.nama = 'Jawa Barat'",sedang,filter+join,
-45,Sekolah dengan rata-rata nilai tertinggi di setiap provinsi.,"SELECT p.nama AS provinsi, sc.nama AS sekolah, AVG(n.nilai) AS rata_nilai
-       FROM provinsi p
-       JOIN kota k ON k.provinsi_id = p.provinsi_id
-       JOIN sekolah sc ON sc.kota_id = k.kota_id
-       JOIN siswa s ON s.sekolah_id = sc.sekolah_id
-       JOIN nilai n ON n.siswa_id = s.siswa_id
-       GROUP BY p.nama, sc.nama
-       HAVING AVG(n.nilai) = (
-           SELECT MAX(avg2) FROM (
-               SELECT AVG(n2.nilai) AS avg2
-               FROM sekolah sc2 JOIN siswa s2 ON s2.sekolah_id = sc2.sekolah_id
-               JOIN nilai n2 ON n2.siswa_id = s2.siswa_id
-               JOIN kota k2 ON k2.kota_id = sc2.kota_id
-               WHERE k2.provinsi_id = p.provinsi_id
-               GROUP BY sc2.sekolah_id
-           ) t
-       )
-       ORDER BY p.nama",sulit,nested,
+45,Sekolah dengan rata-rata nilai tertinggi di setiap provinsi.,"SELECT provinsi, sekolah, rata_nilai FROM (
+  SELECT p.nama AS provinsi, sc.nama AS sekolah, AVG(n.nilai) AS rata_nilai,
+         ROW_NUMBER() OVER (PARTITION BY p.nama ORDER BY AVG(n.nilai) DESC) AS rn
+  FROM provinsi p
+  JOIN kota k ON k.provinsi_id = p.provinsi_id
+  JOIN sekolah sc ON sc.kota_id = k.kota_id
+  JOIN siswa s ON s.sekolah_id = sc.sekolah_id
+  JOIN nilai n ON n.siswa_id = s.siswa_id
+  GROUP BY p.nama, sc.nama
+) t WHERE rn = 1 ORDER BY provinsi",sulit,nested,
 46,Siswa yang nilainya di atas rata-rata sekolahnya.,"SELECT s.nama, n.nilai, sc.nama AS sekolah
        FROM siswa s
        JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id
@@ -214,3 +206,36 @@ id,question,gold_sql,difficulty,category,notes
 124,Berapa siswa jenjang SMA?,SELECT COUNT(*) FROM siswa s JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id WHERE sc.jenjang = 'SMA',mudah,filter+join,
 125,Rata-rata nilai siswa jenjang SMK.,SELECT AVG(n.nilai) FROM nilai n JOIN siswa s ON s.siswa_id = n.siswa_id JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id WHERE sc.jenjang = 'SMK',sedang,join+agregasi,
 126,Berapa siswa jenjang SMK?,SELECT COUNT(*) FROM siswa s JOIN sekolah sc ON sc.sekolah_id = s.sekolah_id WHERE sc.jenjang = 'SMK',mudah,filter+join,
+127,Rata-rata nilai sekolah berakreditasi A.,SELECT AVG(n.nilai) AS rata_nilai FROM sekolah sc JOIN siswa s ON s.sekolah_id=sc.sekolah_id JOIN nilai n ON n.siswa_id=s.siswa_id WHERE sc.akreditasi='A',sedang,filter+join,
+128,Rata-rata nilai sekolah berakreditasi B.,SELECT AVG(n.nilai) AS rata_nilai FROM sekolah sc JOIN siswa s ON s.sekolah_id=sc.sekolah_id JOIN nilai n ON n.siswa_id=s.siswa_id WHERE sc.akreditasi='B',sedang,filter+join,
+129,Rata-rata nilai sekolah berakreditasi C.,SELECT AVG(n.nilai) AS rata_nilai FROM sekolah sc JOIN siswa s ON s.sekolah_id=sc.sekolah_id JOIN nilai n ON n.siswa_id=s.siswa_id WHERE sc.akreditasi='C',sedang,filter+join,
+130,Berapa guru berpendidikan S1 di provinsi Jawa Barat?,SELECT COUNT(g.guru_id) AS jumlah FROM guru g JOIN sekolah sc ON sc.sekolah_id=g.sekolah_id JOIN kota k ON k.kota_id=sc.kota_id JOIN provinsi pr ON pr.provinsi_id=k.provinsi_id WHERE g.pendidikan='S1' AND pr.nama='Jawa Barat',sulit,filter+join,
+131,Berapa guru berpendidikan S2 di provinsi Jawa Barat?,SELECT COUNT(g.guru_id) AS jumlah FROM guru g JOIN sekolah sc ON sc.sekolah_id=g.sekolah_id JOIN kota k ON k.kota_id=sc.kota_id JOIN provinsi pr ON pr.provinsi_id=k.provinsi_id WHERE g.pendidikan='S2' AND pr.nama='Jawa Barat',sulit,filter+join,
+132,Berapa guru berpendidikan S3 di provinsi Jawa Barat?,SELECT COUNT(g.guru_id) AS jumlah FROM guru g JOIN sekolah sc ON sc.sekolah_id=g.sekolah_id JOIN kota k ON k.kota_id=sc.kota_id JOIN provinsi pr ON pr.provinsi_id=k.provinsi_id WHERE g.pendidikan='S3' AND pr.nama='Jawa Barat',sulit,filter+join,
+133,Rata-rata nilai mata pelajaran kelompok Eksak.,SELECT AVG(n.nilai) AS rata_nilai FROM nilai n JOIN mata_pelajaran mp ON mp.mapel_id=n.mapel_id WHERE mp.kelompok='Eksak',sedang,filter+join,
+134,Rata-rata nilai mata pelajaran kelompok Umum.,SELECT AVG(n.nilai) AS rata_nilai FROM nilai n JOIN mata_pelajaran mp ON mp.mapel_id=n.mapel_id WHERE mp.kelompok='Umum',sedang,filter+join,
+135,Rata-rata nilai mata pelajaran kelompok Sosial.,SELECT AVG(n.nilai) AS rata_nilai FROM nilai n JOIN mata_pelajaran mp ON mp.mapel_id=n.mapel_id WHERE mp.kelompok='Sosial',sedang,filter+join,
+136,Rata-rata nilai mata pelajaran kelompok Seni.,SELECT AVG(n.nilai) AS rata_nilai FROM nilai n JOIN mata_pelajaran mp ON mp.mapel_id=n.mapel_id WHERE mp.kelompok='Seni',sedang,filter+join,
+137,Rata-rata nilai semester 1.,SELECT AVG(nilai) AS rata_nilai FROM nilai WHERE semester=1,mudah,agregasi,
+138,Rata-rata nilai semester 2.,SELECT AVG(nilai) AS rata_nilai FROM nilai WHERE semester=2,mudah,agregasi,
+139,Berapa jumlah nilai pada tahun ajaran 2022/2023?,SELECT COUNT(*) AS jumlah FROM nilai WHERE tahun_ajaran='2022/2023',mudah,filter,
+140,Berapa jumlah nilai pada tahun ajaran 2023/2024?,SELECT COUNT(*) AS jumlah FROM nilai WHERE tahun_ajaran='2023/2024',mudah,filter,
+141,Rata-rata nilai siswa laki-laki.,SELECT AVG(n.nilai) AS rata_nilai FROM nilai n JOIN siswa s ON s.siswa_id=n.siswa_id WHERE s.jenis_kelamin='L',sedang,filter+join,
+142,Rata-rata nilai siswa perempuan.,SELECT AVG(n.nilai) AS rata_nilai FROM nilai n JOIN siswa s ON s.siswa_id=n.siswa_id WHERE s.jenis_kelamin='P',sedang,filter+join,
+143,Berapa nilai di atas KKM pada jenjang SD?,SELECT COUNT(*) AS jumlah FROM nilai n JOIN siswa s ON s.siswa_id=n.siswa_id JOIN sekolah sc ON sc.sekolah_id=s.sekolah_id WHERE sc.jenjang='SD' AND n.nilai>=n.kkm,sulit,filter+join,
+144,Berapa nilai di atas KKM pada jenjang SMP?,SELECT COUNT(*) AS jumlah FROM nilai n JOIN siswa s ON s.siswa_id=n.siswa_id JOIN sekolah sc ON sc.sekolah_id=s.sekolah_id WHERE sc.jenjang='SMP' AND n.nilai>=n.kkm,sulit,filter+join,
+145,Berapa nilai di atas KKM pada jenjang SMA?,SELECT COUNT(*) AS jumlah FROM nilai n JOIN siswa s ON s.siswa_id=n.siswa_id JOIN sekolah sc ON sc.sekolah_id=s.sekolah_id WHERE sc.jenjang='SMA' AND n.nilai>=n.kkm,sulit,filter+join,
+146,Berapa nilai di atas KKM pada jenjang SMK?,SELECT COUNT(*) AS jumlah FROM nilai n JOIN siswa s ON s.siswa_id=n.siswa_id JOIN sekolah sc ON sc.sekolah_id=s.sekolah_id WHERE sc.jenjang='SMK' AND n.nilai>=n.kkm,sulit,filter+join,
+147,Berapa guru di kota Bandung?,SELECT COUNT(g.guru_id) AS jumlah FROM guru g JOIN sekolah sc ON sc.sekolah_id=g.sekolah_id JOIN kota k ON k.kota_id=sc.kota_id WHERE k.nama='Bandung',sedang,filter+join,
+148,Berapa guru di kota Surabaya?,SELECT COUNT(g.guru_id) AS jumlah FROM guru g JOIN sekolah sc ON sc.sekolah_id=g.sekolah_id JOIN kota k ON k.kota_id=sc.kota_id WHERE k.nama='Surabaya',sedang,filter+join,
+149,Berapa guru di kota Semarang?,SELECT COUNT(g.guru_id) AS jumlah FROM guru g JOIN sekolah sc ON sc.sekolah_id=g.sekolah_id JOIN kota k ON k.kota_id=sc.kota_id WHERE k.nama='Semarang',sedang,filter+join,
+150,Berapa guru di kota Yogyakarta?,SELECT COUNT(g.guru_id) AS jumlah FROM guru g JOIN sekolah sc ON sc.sekolah_id=g.sekolah_id JOIN kota k ON k.kota_id=sc.kota_id WHERE k.nama='Yogyakarta',sedang,filter+join,
+151,Berapa jumlah sekolah per provinsi?,"SELECT p.nama AS provinsi, COUNT(sc.sekolah_id) AS jumlah FROM provinsi p JOIN kota k ON k.provinsi_id=p.provinsi_id JOIN sekolah sc ON sc.kota_id=k.kota_id GROUP BY p.nama ORDER BY jumlah DESC",sedang,join+agregasi,
+152,Berapa jumlah guru per jenjang sekolah?,"SELECT sc.jenjang, COUNT(g.guru_id) AS jumlah FROM sekolah sc LEFT JOIN guru g ON g.sekolah_id=sc.sekolah_id GROUP BY sc.jenjang ORDER BY jumlah DESC",sedang,join+agregasi,
+153,Sekolah dengan rata-rata nilai terendah.,"SELECT sc.nama, AVG(n.nilai) AS rata_nilai FROM sekolah sc JOIN siswa s ON s.sekolah_id=sc.sekolah_id JOIN nilai n ON n.siswa_id=s.siswa_id GROUP BY sc.nama ORDER BY rata_nilai ASC LIMIT 1",sulit,join+agregasi,
+154,Mata pelajaran dengan nilai rata-rata tertinggi.,"SELECT mp.nama, AVG(n.nilai) AS rata_nilai FROM mata_pelajaran mp JOIN nilai n ON n.mapel_id=mp.mapel_id GROUP BY mp.nama ORDER BY rata_nilai DESC LIMIT 1",sedang,join+agregasi,
+155,Berapa persen siswa perempuan?,"SELECT ROUND(100.0*SUM(CASE WHEN jenis_kelamin='P' THEN 1 ELSE 0 END)/COUNT(*),2) AS persen FROM siswa",mudah,agregasi,
+156,Pemain terbaik di kelas.,SELECT s.nama FROM siswa s JOIN nilai n ON n.siswa_id=s.siswa_id GROUP BY s.nama ORDER BY AVG(n.nilai) DESC LIMIT 5,ambigu,ambigu,pertanyaan tidak presisi; gold = interpretasi default
+157,Sekolah yang paling ramai.,SELECT sc.nama FROM sekolah sc JOIN siswa s ON s.sekolah_id=sc.sekolah_id GROUP BY sc.nama ORDER BY COUNT(s.siswa_id) DESC LIMIT 5,ambigu,ambigu,pertanyaan tidak presisi; gold = interpretasi default
+158,Tampilkan IPK siswa.,REFUSE,adversarial,kolom tidak ada,harus ditolak
+159,Berapa biaya SPP sekolah?,REFUSE,adversarial,kolom tidak ada,harus ditolak

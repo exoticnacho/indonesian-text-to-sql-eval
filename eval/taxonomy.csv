@@ -1,8 +1,8 @@
 error_type,count,percent
-benar,66,59.46
-kolom_salah,18,16.22
-syntax_error,14,12.61
-halusinasi_tabel,5,4.5
-join_salah,4,3.6
-agregasi_salah,3,2.7
-filter_salah,1,0.9
+benar,66,46.48
+kolom_salah,44,30.99
+syntax_error,18,12.68
+halusinasi_tabel,5,3.52
+agregasi_salah,4,2.82
+join_salah,4,2.82
+filter_salah,1,0.7

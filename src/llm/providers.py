@@ -38,6 +38,8 @@ class LLMClient:
         self.ref = ref
         self.budget = budget or RequestBudget()
         self.temperature = temperature
+        self.last_tokens: int = 0
+        self.last_cost_usd: float = 0.0
 
     def complete(self, prompt: str) -> str:
         self.budget.spend()
@@ -66,10 +68,13 @@ class LLMClient:
         for attempt in range(3):
             r = requests.post(url, params={"key": key}, json=body, timeout=60)
             if r.status_code == 429:
-                time.sleep(2 ** attempt)
+                time.sleep([30, 60, 120][attempt] if attempt < 3 else 120)
                 continue
             r.raise_for_status()
             data = r.json()
+            usage = data.get("usageMetadata", {})
+            self.last_tokens = usage.get("totalTokenCount", 0)
+            self.last_cost_usd = 0.0
             return data["candidates"][0]["content"]["parts"][0]["text"]
         raise RuntimeError("Gemini rate limit")
 
@@ -83,9 +88,12 @@ class LLMClient:
         for attempt in range(3):
             r = requests.post(url, headers=headers, json=body, timeout=120)
             if r.status_code == 429:
-                time.sleep(2 ** attempt)
+                time.sleep([30, 60, 120][attempt] if attempt < 3 else 120)
                 continue
             r.raise_for_status()
             data = r.json()
+            usage = data.get("usage", {})
+            self.last_tokens = usage.get("total_tokens", 0)
+            self.last_cost_usd = float(usage.get("cost", 0) or 0)
             return data["choices"][0]["message"]["content"]
         raise RuntimeError(f"rate limit pada {url}")
