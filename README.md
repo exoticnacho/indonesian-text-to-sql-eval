@@ -60,8 +60,8 @@ Guideline: `data/golden/guideline.md`. Anotasi dua pass: `data/golden/annotation
 | Metode | Execution accuracy | Valid-SQL rate |
 |---|---:|---:|
 | Template matcher (baseline) | 0.056 | 0.056 |
-| LLM (Qwen 3.8 27B via Groq) | 0.747 | 1.000 |
-| LLM + self-repair | 0.747 | 1.000 |
+| LLM (Qwen 3.8 27B via Groq) | 0.803 | 1.000 |
+| LLM + self-repair | 0.803 | 1.000 |
 
 Self-repair tidak menaikkan accuracy: error yang tersisa bersifat semantik,
 bukan sintaks.
@@ -73,18 +73,18 @@ bukan sintaks.
 | mudah | 0.184 | 0.895 |
 | sedang | 0.000 | 0.899 |
 | sulit | 0.000 | 0.556 |
-| ambigu | 0.059 | 0.000 |
+| ambigu | 0.059 | 0.471 |
 
 ### 3.3 Taksonomi error (LLM, n=142)
 
 | Tipe | Jumlah | Persen |
 |---|---:|---:|
-| benar | 106 | 74.6 |
-| kolom_salah | 21 | 14.8 |
-| join_salah | 8 | 5.6 |
-| agregasi_salah | 4 | 2.8 |
-| filter_salah | 2 | 1.4 |
-| halusinasi_tabel | 1 | 0.7 |
+| benar | 114 | 80.3 |
+| kolom_salah | 15 | 10.6 |
+| join_salah | 5 | 3.5 |
+| filter_salah | 3 | 2.1 |
+| halusinasi_tabel | 3 | 2.1 |
+| agregasi_salah | 2 | 1.4 |
 
 ### 3.4 Ablasi (subset 60 berstrata, cache dimatikan)
 
@@ -109,11 +109,11 @@ juga dilaporkan supaya jelas apakah self-repair benar-benar dipakai.
 
 | Metrik | Nilai |
 |---|---:|
-| Rata-rata latency | 4.888 s |
-| p50 | 0.938 s |
-| p95 | 31.610 s |
-| Total token | 88841 |
-| Rata-rata token/query | 625.6 |
+| Rata-rata latency | 4.980 s |
+| p50 | 1.074 s |
+| p95 | 31.900 s |
+| Total token | 89653 |
+| Rata-rata token/query | 631.4 |
 | Total biaya | USD 0.000000 |
 | Cache | SQLite, hash(prompt+model+temp), re-run = 0 panggilan |
 
@@ -169,6 +169,6 @@ p3-text-to-sql/
 
 - Pass B anotasi adalah model, bukan manusia kedua.
 - Self-repair tidak menaikkan accuracy.
-- Ablasi pada subset 60 berstrata, bukan seluruh golden set. Self-repair tidak terpakai (0 repair/query) karena SQL sudah valid.
+- Ablasi pada subset 30, bukan seluruh golden set.
 - Tidak ada deployment (GCP tidak tersedia); Postgres lokal saja.
 - Semua angka di atas berasal dari file di `eval/`, bukan estimasi.

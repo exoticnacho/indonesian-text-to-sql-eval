@@ -1,7 +1,7 @@
 error_type,count,percent
-benar,106,74.65
-kolom_salah,21,14.79
-join_salah,8,5.63
-agregasi_salah,4,2.82
-filter_salah,2,1.41
-halusinasi_tabel,1,0.7
+benar,114,80.28
+kolom_salah,15,10.56
+join_salah,5,3.52
+filter_salah,3,2.11
+halusinasi_tabel,3,2.11
+agregasi_salah,2,1.41

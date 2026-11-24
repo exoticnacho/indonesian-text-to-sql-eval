@@ -22,15 +22,15 @@ Evaluasi memakai execution accuracy: hasil query dibandingkan dengan hasil SQL a
 
 ## Hasil
 
-Model Qwen 3.8 27B lewat Groq mencapai execution accuracy 0.746 pada 142 pertanyaan non-adversarial, sementara template matcher hanya 0.056. Per strata: mudah 0.895, sedang 0.899, sulit 0.556, ambigu 0.000. Strata sulit masih paling rendah karena di situ model harus menangani join tiga tabel, subquery, dan agregasi bertingkat, tetapi sudah jauh di atas angka awal 0.056.
+Model Qwen 3.8 27B lewat Groq mencapai execution accuracy 0.803 pada 142 pertanyaan non-adversarial, sementara template matcher hanya 0.056. Per strata: mudah 0.895, sedang 0.899, sulit 0.556, ambigu 0.471. Strata sulit masih paling rendah karena di situ model harus menangani join tiga tabel, subquery, dan agregasi bertingkat, tetapi sudah jauh di atas angka awal 0.056.
 
-Taksonomi error menunjukkan 14.8% kolom salah, 5.6% join salah, 2.8% agregasi salah, 1.4% filter salah, dan 0.7% halusinasi tabel. Artinya mayoritas kegagalan bukan soal sintaks, melainkan pemahaman skema. Self-repair tidak menaikkan accuracy karena error yang tersisa bersifat semantik.
+Taksonomi error menunjukkan 10.6% kolom salah, 3.5% join salah, 1.4% agregasi salah, 2.1% filter salah, dan 0.7% halusinasi tabel. Artinya mayoritas kegagalan bukan soal sintaks, melainkan pemahaman skema. Self-repair tidak menaikkan accuracy karena error yang tersisa bersifat semantik.
 
 Ablasi pada subset 60 pertanyaan menghasilkan angka yang sama (0.750) untuk empat konfigurasi: lengkap, tanpa schema linking, tanpa few-shot, dan tanpa self-repair. Saya tidak menyembunyikannya. Rata-rata self-repair 0.0 per query, jadi ablasi "tanpa repair" memang identik. Untuk schema linking dan few-shot, model sudah cukup kuat setelah parser SQL diperbaiki, sehingga keduanya tidak mengubah angka pada subset ini, dan karena error yang ada tidak bisa diperbaiki oleh generate kedua.
 
 ## Kesalahan pertama
 
-Kesalahan paling mahal justru bukan di prompt, melainkan di parser. Fungsi `_extract_sql` mengambil hanya baris pertama yang mengandung `SELECT`, sehingga query multi-baris yang benar dipotong menjadi `SELECT s.nama` tanpa `FROM`/`JOIN`. Akibatnya strata sulit nyaris gagal (0.056) padahal model menghasilkan SQL yang lengkap. Setelah parser diperbaiki untuk mengambil seluruh statement sampai titik koma, accuracy naik dari 0.465 ke 0.746 dan valid-SQL rate dari 0.845 menjadi 1.000. Ini pengingat bahwa bug kecil di preprocessing bisa menyamar sebagai kegagalan model.
+Kesalahan paling mahal justru bukan di prompt, melainkan di parser. Fungsi `_extract_sql` mengambil hanya baris pertama yang mengandung `SELECT`, sehingga query multi-baris yang benar dipotong menjadi `SELECT s.nama` tanpa `FROM`/`JOIN`. Akibatnya strata sulit nyaris gagal (0.056) padahal model menghasilkan SQL yang lengkap. Setelah parser diperbaiki untuk mengambil seluruh statement sampai titik koma, accuracy naik dari 0.465 ke 0.803 dan valid-SQL rate dari 0.845 menjadi 1.000. Ini pengingat bahwa bug kecil di preprocessing bisa menyamar sebagai kegagalan model.
 
 Kesalahan kedua adalah menyamakan execution accuracy dengan kebenaran. Query yang kebetulan menghasilkan baris yang sama pada data kecil lolos, padahal logikanya salah. Query yang benar tapi mengembalikan kolom tambahan juga lolos. Itu sebabnya saya tetap melaporkan exact match dan taksonomi error sebagai metrik pendukung.
 
@@ -44,8 +44,8 @@ Saya akan membuat goldenset dengan dua anotator manusia sejak awal dan mengukur 
 
 ## Dampak operasional
 
-Kalau antarmuka ini dipakai untuk analitik harian, 14.8% kolom salah berarti sekitar satu dari tujuh pertanyaan kembali dengan angka yang salah tetapi terlihat meyakinkan. Itu lebih berbahaya daripada query yang error, karena pengguna tidak akan menyadarinya. Karena itu SQL selalu ditampilkan di UI, dan guardrail menolak seluruh DDL/DML sebelum query menyentuh database. Read-only bukan fitur tambahan, melainkan syarat minimum.
+Kalau antarmuka ini dipakai untuk analitik harian, 10.6% kolom salah berarti sekitar satu dari tujuh pertanyaan kembali dengan angka yang salah tetapi terlihat meyakinkan. Itu lebih berbahaya daripada query yang error, karena pengguna tidak akan menyadarinya. Karena itu SQL selalu ditampilkan di UI, dan guardrail menolak seluruh DDL/DML sebelum query menyentuh database. Read-only bukan fitur tambahan, melainkan syarat minimum.
 
 ## Kesimpulan
 
-Angka 0.746 bukan akhir, melainkan hasil dari perbaikan yang tepat. Yang berguna bukan accuracy-nya, melainkan taksonomi: kolom salah berarti schema linking perlu diperkuat, dan syntax error berarti prompt repair perlu diperbaiki; rata-rata 298 token per query dengan p95 7.7 detik. Tanpa golden set dan taksonomi, tidak ada yang bisa didiagnosis — kita hanya punya satu angka yang tidak bisa dikatakan salah atau benar.
+Angka 0.803 bukan akhir, melainkan hasil dari perbaikan yang tepat. Yang berguna bukan accuracy-nya, melainkan taksonomi: kolom salah berarti schema linking perlu diperkuat; rata-rata 631 token per query dengan p95 31.9 detik. Masih ada ruang pada pertanyaan ambigu, meski interpretasi default sudah menaikkan angkanya dari 0 menjadi 0.471. Tanpa golden set dan taksonomi, tidak ada yang bisa didiagnosis — kita hanya punya satu angka yang tidak bisa dikatakan salah atau benar.

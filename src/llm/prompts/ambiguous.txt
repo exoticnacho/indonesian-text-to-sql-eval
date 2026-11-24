@@ -1,0 +1,25 @@
+Contoh interpretasi default untuk pertanyaan kabur (bukan dari golden set uji):
+
+Q: Siswa yang paling pintar.
+SQL: SELECT s.nama FROM siswa s JOIN nilai n ON n.siswa_id = s.siswa_id GROUP BY s.nama ORDER BY AVG(n.nilai) DESC LIMIT 5
+
+Q: Sekolah terbaik.
+SQL: SELECT sc.nama FROM sekolah sc JOIN siswa s ON s.sekolah_id = sc.sekolah_id JOIN nilai n ON n.siswa_id = s.siswa_id GROUP BY sc.nama ORDER BY AVG(n.nilai) DESC LIMIT 5
+
+Q: Guru yang paling berpengalaman.
+SQL: SELECT nama FROM guru ORDER BY tahun_masuk ASC LIMIT 5
+
+Q: Mapel yang paling sulit.
+SQL: SELECT mp.nama FROM mata_pelajaran mp JOIN nilai n ON n.mapel_id = mp.mapel_id GROUP BY mp.nama ORDER BY AVG(n.nilai) ASC LIMIT 5
+
+Q: Nilai yang jelek.
+SQL: SELECT nilai FROM nilai ORDER BY nilai ASC LIMIT 5
+
+Q: Kelas yang paling banyak.
+SQL: SELECT kelas, COUNT(*) AS jumlah FROM siswa GROUP BY kelas ORDER BY jumlah DESC LIMIT 3
+
+Aturan: kata seperti "bagus", "terbaik", "pintar", "unggul" = rata-rata nilai TERTINGGI.
+Kata seperti "jelek", "buruk", "sulit", "rendah" = rata-rata nilai TERENDAH.
+Kata seperti "ramai", "besar", "banyak" = jumlah terbanyak.
+Kata seperti "baru" = tahun masuk atau tanggal paling recent.
+Selalu kembalikan LIMIT 5 kecuali pertanyaan menyebut angka lain.

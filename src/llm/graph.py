@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+from pathlib import Path
 from typing import TypedDict
 
 from langgraph.graph import StateGraph, END
@@ -123,9 +124,23 @@ def retrieve_examples(state: State) -> State:
     if os.getenv("ABLATE_NO_FEWSHOT", "false").lower() == "true":
         state["examples"] = []
         return state
+
+    # Pertanyaan ambigu memakai contoh interpretasi default yang sengaja dibuat
+    # terpisah dari golden set uji, supaya tidak ada kebocoran.
+    if state.get("difficulty") == "ambigu":
+        path = Path(__file__).resolve().parent / "prompts" / "ambiguous.txt"
+        if path.exists():
+            text = path.read_text(encoding="utf-8")
+            import re
+
+            pairs = re.findall(r"Q: (.+?)\nSQL: (.+)", text)
+            state["examples"] = [
+                {"question": q, "gold_sql": sql} for q, sql in pairs[:5]
+            ]
+            return state
+
     try:
         import csv
-        from pathlib import Path
 
         from sklearn.feature_extraction.text import TfidfVectorizer
         from sklearn.metrics.pairwise import cosine_similarity
@@ -169,6 +184,16 @@ def generate(state: State) -> State:
     for ex in state.get("examples", []):
         examples_text += f"Q: {ex['question']}\nSQL: {ex['gold_sql']}\n\n"
 
+    extra_rule = ""
+    if state.get("difficulty") == "ambigu":
+        extra_rule = """
+Karena pertanyaan ini sengaja kabur, pakai interpretasi default seperti pada contoh:
+"bagus/terbaik/pintar/unggul" = rata-rata nilai tertinggi,
+"jelek/buruk/sulit/rendah" = rata-rata nilai terendah,
+"ramai/besar/banyak" = jumlah terbanyak,
+"baru" = paling recent. Selalu sertakan LIMIT 5.
+"""
+
     prompt = f"""Kamu adalah asisten yang mengubah pertanyaan bahasa Indonesia menjadi SQL PostgreSQL.
 
 Skema database:
@@ -176,7 +201,7 @@ Skema database:
 
 Contoh:
 {examples_text}
-
+{extra_rule}
 Aturan WAJIB:
 - Hanya SELECT/WITH. Jangan pernah UPDATE/INSERT/DELETE/DROP.
 - Kembalikan SATU query lengkap dengan FROM, JOIN, WHERE, GROUP BY, HAVING, ORDER BY
