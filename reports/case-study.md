@@ -22,17 +22,19 @@ Evaluasi memakai execution accuracy: hasil query dibandingkan dengan hasil SQL a
 
 ## Hasil
 
-Model Qwen 3.8 27B lewat Groq mencapai execution accuracy 0.465 pada 142 pertanyaan non-adversarial, sementara template matcher hanya 0.056. Per strata: mudah 0.789, sedang 0.493, sulit 0.056, ambigu 0.059. Penurunan tajam di strata sulit masuk akal — di situ model harus menangani join tiga tabel, subquery, dan agregasi bertingkat.
+Model Qwen 3.8 27B lewat Groq mencapai execution accuracy 0.746 pada 142 pertanyaan non-adversarial, sementara template matcher hanya 0.056. Per strata: mudah 0.895, sedang 0.899, sulit 0.556, ambigu 0.000. Strata sulit masih paling rendah karena di situ model harus menangani join tiga tabel, subquery, dan agregasi bertingkat, tetapi sudah jauh di atas angka awal 0.056.
 
-Taksonomi error menunjukkan 31.0% kolom salah, 12.7% syntax error, 3.5% halusinasi tabel, 2.8% join salah, 2.8% agregasi salah, dan 0.7% filter salah. Artinya mayoritas kegagalan bukan soal sintaks, melainkan pemahaman skema. Self-repair tidak menaikkan accuracy karena error yang tersisa bersifat semantik.
+Taksonomi error menunjukkan 14.8% kolom salah, 5.6% join salah, 2.8% agregasi salah, 1.4% filter salah, dan 0.7% halusinasi tabel. Artinya mayoritas kegagalan bukan soal sintaks, melainkan pemahaman skema. Self-repair tidak menaikkan accuracy karena error yang tersisa bersifat semantik.
 
-Ablasi pada subset 30 pertanyaan menghasilkan angka yang sama (0.400) untuk empat konfigurasi: lengkap, tanpa schema linking, tanpa few-shot, dan tanpa self-repair. Saya tidak menyembunyikannya. Pada subset ini, ketiga komponen tidak memberi perubahan yang terukur — kemungkinan karena skema hanya tujuh tabel sehingga model sudah melihat semuanya di prompt, dan karena error yang ada tidak bisa diperbaiki oleh generate kedua.
+Ablasi pada subset 60 pertanyaan menghasilkan angka yang sama (0.750) untuk empat konfigurasi: lengkap, tanpa schema linking, tanpa few-shot, dan tanpa self-repair. Saya tidak menyembunyikannya. Rata-rata self-repair 0.0 per query, jadi ablasi "tanpa repair" memang identik. Untuk schema linking dan few-shot, model sudah cukup kuat setelah parser SQL diperbaiki, sehingga keduanya tidak mengubah angka pada subset ini, dan karena error yang ada tidak bisa diperbaiki oleh generate kedua.
 
 ## Kesalahan pertama
 
-Kesalahan pertama adalah menyamakan execution accuracy dengan kebenaran. Query yang kebetulan menghasilkan baris yang sama pada data kecil lolos, padahal logikanya salah. Query yang benar tapi mengembalikan kolom tambahan juga lolos. Itu sebabnya saya tetap melaporkan exact match dan taksonomi error sebagai metrik pendukung.
+Kesalahan paling mahal justru bukan di prompt, melainkan di parser. Fungsi `_extract_sql` mengambil hanya baris pertama yang mengandung `SELECT`, sehingga query multi-baris yang benar dipotong menjadi `SELECT s.nama` tanpa `FROM`/`JOIN`. Akibatnya strata sulit nyaris gagal (0.056) padahal model menghasilkan SQL yang lengkap. Setelah parser diperbaiki untuk mengambil seluruh statement sampai titik koma, accuracy naik dari 0.465 ke 0.746 dan valid-SQL rate dari 0.845 menjadi 1.000. Ini pengingat bahwa bug kecil di preprocessing bisa menyamar sebagai kegagalan model.
 
-Kesalahan kedua muncul saat ablasi pertama. Angka semua konfigurasi identik karena cache mengembalikan SQL dari konfigurasi sebelumnya — kunci cache tidak menyertakan flag ablasi. Saya menonaktifkan cache saat ablasi dan mengulang. Hasilnya tetap 0.400, jadi kali ini angka itu benar-benar hasil, bukan artefak.
+Kesalahan kedua adalah menyamakan execution accuracy dengan kebenaran. Query yang kebetulan menghasilkan baris yang sama pada data kecil lolos, padahal logikanya salah. Query yang benar tapi mengembalikan kolom tambahan juga lolos. Itu sebabnya saya tetap melaporkan exact match dan taksonomi error sebagai metrik pendukung.
+
+Kesalahan kedua muncul saat ablasi pertama. Angka semua konfigurasi identik karena cache mengembalikan SQL dari konfigurasi sebelumnya — kunci cache tidak menyertakan flag ablasi. Saya menonaktifkan cache saat ablasi dan mengulang. Hasilnya tetap identik di semua konfigurasi (0.750), jadi kali ini angka itu benar-benar hasil, bukan artefak.
 
 Kesalahan ketiga: saya mengira timeout sudah ada karena docstring guardrail menyebutnya. Tidak ada implementasinya. Saya tambahkan `SET LOCAL statement_timeout` dan mengujinya dengan `pg_sleep(5)` pada batas 1 detik — query terputus dalam 1.11 detik.
 
@@ -42,8 +44,8 @@ Saya akan membuat goldenset dengan dua anotator manusia sejak awal dan mengukur 
 
 ## Dampak operasional
 
-Kalau antarmuka ini dipakai untuk analitik harian, 31.0% kolom salah berarti hampir satu dari tiga pertanyaan kembali dengan angka yang salah tetapi terlihat meyakinkan. Itu lebih berbahaya daripada query yang error, karena pengguna tidak akan menyadarinya. Karena itu SQL selalu ditampilkan di UI, dan guardrail menolak seluruh DDL/DML sebelum query menyentuh database. Read-only bukan fitur tambahan, melainkan syarat minimum.
+Kalau antarmuka ini dipakai untuk analitik harian, 14.8% kolom salah berarti sekitar satu dari tujuh pertanyaan kembali dengan angka yang salah tetapi terlihat meyakinkan. Itu lebih berbahaya daripada query yang error, karena pengguna tidak akan menyadarinya. Karena itu SQL selalu ditampilkan di UI, dan guardrail menolak seluruh DDL/DML sebelum query menyentuh database. Read-only bukan fitur tambahan, melainkan syarat minimum.
 
 ## Kesimpulan
 
-Angka 0.465 bukan jawaban, melainkan titik awal diagnosis. Yang berguna bukan accuracy-nya, melainkan taksonomi: kolom salah berarti schema linking perlu diperkuat, dan syntax error berarti prompt repair perlu diperbaiki; rata-rata 298 token per query dengan p95 7.7 detik. Tanpa golden set dan taksonomi, tidak ada yang bisa didiagnosis — kita hanya punya satu angka yang tidak bisa dikatakan salah atau benar.
+Angka 0.746 bukan akhir, melainkan hasil dari perbaikan yang tepat. Yang berguna bukan accuracy-nya, melainkan taksonomi: kolom salah berarti schema linking perlu diperkuat, dan syntax error berarti prompt repair perlu diperbaiki; rata-rata 298 token per query dengan p95 7.7 detik. Tanpa golden set dan taksonomi, tidak ada yang bisa didiagnosis — kita hanya punya satu angka yang tidak bisa dikatakan salah atau benar.

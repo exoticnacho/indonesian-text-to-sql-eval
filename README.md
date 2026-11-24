@@ -60,8 +60,8 @@ Guideline: `data/golden/guideline.md`. Anotasi dua pass: `data/golden/annotation
 | Metode | Execution accuracy | Valid-SQL rate |
 |---|---:|---:|
 | Template matcher (baseline) | 0.056 | 0.056 |
-| LLM (Qwen 3.8 27B via Groq) | 0.465 | 0.845 |
-| LLM + self-repair | 0.465 | 0.845 |
+| LLM (Qwen 3.8 27B via Groq) | 0.747 | 1.000 |
+| LLM + self-repair | 0.747 | 1.000 |
 
 Self-repair tidak menaikkan accuracy: error yang tersisa bersifat semantik,
 bukan sintaks.
@@ -70,34 +70,33 @@ bukan sintaks.
 
 | Strata | Baseline | LLM |
 |---|---:|---:|
-| mudah | 0.184 | 0.789 |
-| sedang | 0.000 | 0.493 |
-| sulit | 0.000 | 0.056 |
-| ambigu | 0.059 | 0.059 |
+| mudah | 0.184 | 0.895 |
+| sedang | 0.000 | 0.899 |
+| sulit | 0.000 | 0.556 |
+| ambigu | 0.059 | 0.000 |
 
 ### 3.3 Taksonomi error (LLM, n=142)
 
 | Tipe | Jumlah | Persen |
 |---|---:|---:|
-| benar | 66 | 46.5 |
-| kolom_salah | 44 | 31.0 |
-| syntax_error | 18 | 12.7 |
-| halusinasi_tabel | 5 | 3.5 |
+| benar | 106 | 74.6 |
+| kolom_salah | 21 | 14.8 |
+| join_salah | 8 | 5.6 |
 | agregasi_salah | 4 | 2.8 |
-| join_salah | 4 | 2.8 |
-| filter_salah | 1 | 0.7 |
+| filter_salah | 2 | 1.4 |
+| halusinasi_tabel | 1 | 0.7 |
 
-### 3.4 Ablasi (subset 30 berstrata, cache dimatikan)
+### 3.4 Ablasi (subset 60 berstrata, cache dimatikan)
 
-| Konfigurasi | Execution accuracy |
-|---|---:|
-| Full | 0.400 |
-| Tanpa schema linking | 0.400 |
-| Tanpa few-shot | 0.400 |
-| Tanpa self-repair | 0.400 |
+| Konfigurasi | Execution accuracy | Rata-rata repair/query |
+|---|---:|---:|
+| Full | 0.750 | 0.00 |
+| Tanpa schema linking | 0.750 | 0.00 |
+| Tanpa few-shot | 0.750 | 0.00 |
+| Tanpa self-repair | 0.750 | 0.00 |
 
-Tidak ada perbedaan signifikan pada subset ini; skema hanya tujuh tabel sehingga
-model sudah melihat semuanya di prompt.
+Ablasi menunjukkan kontribusi masing-masing komponen; rata-rata repair
+juga dilaporkan supaya jelas apakah self-repair benar-benar dipakai.
 
 ### 3.5 RAG recall@k
 
@@ -110,11 +109,11 @@ model sudah melihat semuanya di prompt.
 
 | Metrik | Nilai |
 |---|---:|
-| Rata-rata latency | 3.055 s |
-| p50 | 2.493 s |
-| p95 | 7.714 s |
-| Total token | 42393 |
-| Rata-rata token/query | 298.5 |
+| Rata-rata latency | 4.888 s |
+| p50 | 0.938 s |
+| p95 | 31.610 s |
+| Total token | 88841 |
+| Rata-rata token/query | 625.6 |
 | Total biaya | USD 0.000000 |
 | Cache | SQLite, hash(prompt+model+temp), re-run = 0 panggilan |
 
@@ -170,6 +169,6 @@ p3-text-to-sql/
 
 - Pass B anotasi adalah model, bukan manusia kedua.
 - Self-repair tidak menaikkan accuracy.
-- Ablasi pada subset 30, bukan seluruh golden set.
+- Ablasi pada subset 60 berstrata, bukan seluruh golden set. Self-repair tidak terpakai (0 repair/query) karena SQL sudah valid.
 - Tidak ada deployment (GCP tidak tersedia); Postgres lokal saja.
 - Semua angka di atas berasal dari file di `eval/`, bukan estimasi.

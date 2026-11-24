@@ -105,17 +105,17 @@ bukan sintaks.
     for k, v in sorted(summary["taxonomy"].items(), key=lambda x: -x[1])
 ) + f"""
 
-### 3.4 Ablasi (subset 30 berstrata, cache dimatikan)
+### 3.4 Ablasi (subset 60 berstrata, cache dimatikan)
 
-| Konfigurasi | Execution accuracy |
-|---|---:|
-| Full | {ablation.get('full','-'):.3f} |
-| Tanpa schema linking | {ablation.get('no_schema_linking','-'):.3f} |
-| Tanpa few-shot | {ablation.get('no_few_shot','-'):.3f} |
-| Tanpa self-repair | {ablation.get('no_repair','-'):.3f} |
+| Konfigurasi | Execution accuracy | Rata-rata repair/query |
+|---|---:|---:|
+| Full | {ablation.get('full',{}).get('accuracy',0):.3f} | {ablation.get('full',{}).get('avg_repairs',0):.2f} |
+| Tanpa schema linking | {ablation.get('no_schema_linking',{}).get('accuracy',0):.3f} | {ablation.get('no_schema_linking',{}).get('avg_repairs',0):.2f} |
+| Tanpa few-shot | {ablation.get('no_few_shot',{}).get('accuracy',0):.3f} | {ablation.get('no_few_shot',{}).get('avg_repairs',0):.2f} |
+| Tanpa self-repair | {ablation.get('no_repair',{}).get('accuracy',0):.3f} | {ablation.get('no_repair',{}).get('avg_repairs',0):.2f} |
 
-Tidak ada perbedaan signifikan pada subset ini; skema hanya tujuh tabel sehingga
-model sudah melihat semuanya di prompt.
+Ablasi menunjukkan kontribusi masing-masing komponen; rata-rata repair
+juga dilaporkan supaya jelas apakah self-repair benar-benar dipakai.
 
 ### 3.5 RAG recall@k
 

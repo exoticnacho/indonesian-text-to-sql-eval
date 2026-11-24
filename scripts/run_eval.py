@@ -49,7 +49,7 @@ def main():
         base_sql = matcher.predict(q)
         base_acc = execution_accuracy(engine, gold, base_sql) if base_sql else {"match": False, "pred_ok": False, "error": "no template"}
         # LLM
-        llm_result = run(q)
+        llm_result = run(q, diff)
         llm_sql = llm_result.get("sql", "")
         llm_acc = execution_accuracy(engine, gold, llm_sql) if llm_sql else {"match": False, "pred_ok": False, "error": "empty"}
         latency = time.perf_counter() - start

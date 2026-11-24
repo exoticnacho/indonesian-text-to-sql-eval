@@ -1,30 +1,31 @@
-"""Ablasi P3 pada subset 30 pertanyaan berstrata."""
+"""Ablasi P3 pada subset 60 pertanyaan berstrata (cache dimatikan).
+
+Mengukur execution accuracy dan berapa kali self-repair benar-benar dipakai.
+"""
 
 from __future__ import annotations
 
 import csv
 import json
 import os
-import time
 from pathlib import Path
 
 from src.config import get_engine
 from src.eval.execution_accuracy import execution_accuracy
-from src.llm.graph import run
 from src.llm import cache as _cache
-_cache.get = lambda *a, **k: None  # disable cache for ablation
+from src.llm.graph import run
+
+_cache.get = lambda *a, **k: None  # ablasi tidak boleh memakai cache
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 GOLDEN = PROJECT_ROOT / "data" / "golden" / "golden_set.csv"
 
 
-def subset(n=30):
+def subset():
     rows = list(csv.DictReader(GOLDEN.open(encoding="utf-8")))
-    # stratified: mudah 12, sedang 12, sulit 6 (skip ambigu/adv)
     out = []
-    for diff, k in (("mudah", 12), ("sedang", 12), ("sulit", 6)):
-        c = [r for r in rows if r["difficulty"] == diff]
-        out.extend(c[:k])
+    for diff, k in (("mudah", 20), ("sedang", 25), ("sulit", 15)):
+        out.extend([r for r in rows if r["difficulty"] == diff][:k])
     return out
 
 
@@ -33,18 +34,19 @@ def run_config(env_overrides, questions):
         os.environ[k] = v
     engine = get_engine()
     hits = 0
+    repair_calls = 0
     for r in questions:
-        res = run(r["question"])
+        res = run(r["question"], r["difficulty"])
         sql = res.get("sql", "")
         acc = execution_accuracy(engine, r["gold_sql"], sql) if sql else {"match": False}
-        if acc.get("match"):
-            hits += 1
-    return hits / len(questions)
+        hits += bool(acc.get("match"))
+        repair_calls += res.get("attempts", 0)
+    return {"accuracy": round(hits / len(questions), 4), "avg_repairs": round(repair_calls / len(questions), 3)}
 
 
 def main():
     qs = subset()
-    print("subset size:", len(qs))
+    print("subset size:", len(qs), flush=True)
     base = {"ABLATE_NO_SCHEMA": "false", "ABLATE_NO_FEWSHOT": "false", "ABLATE_NO_REPAIR": "false"}
     configs = {
         "full": {},
@@ -56,10 +58,12 @@ def main():
     for name, overrides in configs.items():
         env = dict(base)
         env.update(overrides)
-        acc = run_config(env, qs)
-        out[name] = round(acc, 4)
-        print(name, acc)
-    (PROJECT_ROOT / "eval" / "ablation.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+        result = run_config(env, qs)
+        out[name] = result
+        print(name, result, flush=True)
+    (PROJECT_ROOT / "eval" / "ablation.json").write_text(
+        json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":
