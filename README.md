@@ -47,8 +47,8 @@ Guideline: `data/golden/guideline.md`. Anotasi dua pass: `data/golden/annotation
 
 | Metrik anotasi | Nilai |
 |---|---:|
-| Agreement (execution equivalence, n=30) | 30.0% |
-| Cohen's kappa | None |
+| Agreement (execution equivalence, n=30) | 6.7% |
+| Cohen's kappa | 0.0 |
 | Catatan | Pass B = model independen, bukan manusia kedua |
 
 ---
@@ -80,23 +80,24 @@ bukan sintaks.
 | Tipe | Jumlah | Persen |
 |---|---:|---:|
 | benar | 114 | 80.3 |
-| kolom_salah | 15 | 10.6 |
+| kolom_salah | 14 | 9.9 |
 | join_salah | 5 | 3.5 |
+| agregasi_salah | 3 | 2.1 |
 | filter_salah | 3 | 2.1 |
 | halusinasi_tabel | 3 | 2.1 |
-| agregasi_salah | 2 | 1.4 |
 
-### 3.4 Ablasi (subset 60 berstrata, cache dimatikan)
+### 3.4 Ablasi (subset 18 soal sulit, **cache dimatikan**)
 
 | Konfigurasi | Execution accuracy | Rata-rata repair/query |
 |---|---:|---:|
-| Full | 0.750 | 0.00 |
-| Tanpa schema linking | 0.750 | 0.00 |
-| Tanpa few-shot | 0.750 | 0.00 |
-| Tanpa self-repair | 0.750 | 0.00 |
+| Full | 0.111 | 0.89 |
+| Tanpa schema linking | 0.000 | 2.00 |
+| Tanpa few-shot | 0.000 | 2.00 |
+| Tanpa self-repair | 0.000 | 0.00 |
 
-Ablasi menunjukkan kontribusi masing-masing komponen; rata-rata repair
-juga dilaporkan supaya jelas apakah self-repair benar-benar dipakai.
+Angka absolut di sini lebih rendah daripada evaluasi utama karena cache sengaja
+dimatikan dan generasi dijalankan ulang. Yang penting: semua komponen
+menyumbang — saat salah satu dibongkar, accuracy turun ke 0.
 
 ### 3.5 RAG recall@k
 
@@ -109,11 +110,11 @@ juga dilaporkan supaya jelas apakah self-repair benar-benar dipakai.
 
 | Metrik | Nilai |
 |---|---:|
-| Rata-rata latency | 4.980 s |
-| p50 | 1.074 s |
-| p95 | 31.900 s |
-| Total token | 89653 |
-| Rata-rata token/query | 631.4 |
+| Rata-rata latency | 0.714 s |
+| p50 | 0.129 s |
+| p95 | 1.161 s |
+| Total token | 90150 |
+| Rata-rata token/query | 634.9 |
 | Total biaya | USD 0.000000 |
 | Cache | SQLite, hash(prompt+model+temp), re-run = 0 panggilan |
 

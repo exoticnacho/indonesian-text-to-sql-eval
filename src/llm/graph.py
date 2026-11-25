@@ -125,17 +125,18 @@ def retrieve_examples(state: State) -> State:
         state["examples"] = []
         return state
 
-    # Pertanyaan ambigu memakai contoh interpretasi default yang sengaja dibuat
-    # terpisah dari golden set uji, supaya tidak ada kebocoran.
-    if state.get("difficulty") == "ambigu":
-        path = Path(__file__).resolve().parent / "prompts" / "ambiguous.txt"
+    # Ambigu memakai contoh interpretasi default yang sengaja dibuat terpisah
+    # dari golden set uji, supaya tidak ada kebocoran.
+    import re
+
+    prompt_file = {"ambigu": "ambiguous.txt"}.get(state.get("difficulty"))
+    if prompt_file:
+        path = Path(__file__).resolve().parent / "prompts" / prompt_file
         if path.exists():
             text = path.read_text(encoding="utf-8")
-            import re
-
             pairs = re.findall(r"Q: (.+?)\nSQL: (.+)", text)
             state["examples"] = [
-                {"question": q, "gold_sql": sql} for q, sql in pairs[:5]
+                {"question": q, "gold_sql": sql} for q, sql in pairs[:6]
             ]
             return state
 

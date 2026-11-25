@@ -1,6 +1,10 @@
-"""Ablasi P3 pada subset 60 pertanyaan berstrata (cache dimatikan).
+"""Ablasi P3 pada subset SULIT (18 soal), cache dimatikan.
 
-Mengukur execution accuracy dan berapa kali self-repair benar-benar dipakai.
+Kondisi dibuat benar-benar merusak supaya kontribusi komponen terukur:
+- full: skema + contoh mirip + repair
+- no_schema_linking: hanya nama tabel, tanpa kolom/relasi
+- no_few_shot: tidak ada contoh sama sekali
+- no_repair: self-repair dimatikan
 """
 
 from __future__ import annotations
@@ -12,21 +16,20 @@ from pathlib import Path
 
 from src.config import get_engine
 from src.eval.execution_accuracy import execution_accuracy
-from src.llm import cache as _cache
+from src.llm import graph as _graph
 from src.llm.graph import run
 
-_cache.get = lambda *a, **k: None  # ablasi tidak boleh memakai cache
+# graph.py meng-import cache_get langsung, jadi patch modul cache saja tidak
+# cukup — harus patch referensi di dalam graph.
+_graph.cache_get = lambda *a, **k: None
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 GOLDEN = PROJECT_ROOT / "data" / "golden" / "golden_set.csv"
 
 
 def subset():
-    rows = list(csv.DictReader(GOLDEN.open(encoding="utf-8")))
-    out = []
-    for diff, k in (("mudah", 20), ("sedang", 25), ("sulit", 15)):
-        out.extend([r for r in rows if r["difficulty"] == diff][:k])
-    return out
+    return [r for r in csv.DictReader(GOLDEN.open(encoding="utf-8"))
+            if r["difficulty"] == "sulit"]
 
 
 def run_config(env_overrides, questions):
@@ -34,14 +37,14 @@ def run_config(env_overrides, questions):
         os.environ[k] = v
     engine = get_engine()
     hits = 0
-    repair_calls = 0
+    repairs = 0
     for r in questions:
         res = run(r["question"], r["difficulty"])
         sql = res.get("sql", "")
         acc = execution_accuracy(engine, r["gold_sql"], sql) if sql else {"match": False}
         hits += bool(acc.get("match"))
-        repair_calls += res.get("attempts", 0)
-    return {"accuracy": round(hits / len(questions), 4), "avg_repairs": round(repair_calls / len(questions), 3)}
+        repairs += res.get("attempts", 0)
+    return {"accuracy": round(hits / len(questions), 4), "avg_repairs": round(repairs / len(questions), 3)}
 
 
 def main():

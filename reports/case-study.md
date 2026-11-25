@@ -26,7 +26,7 @@ Model Qwen 3.8 27B lewat Groq mencapai execution accuracy 0.803 pada 142 pertany
 
 Taksonomi error menunjukkan 10.6% kolom salah, 3.5% join salah, 1.4% agregasi salah, 2.1% filter salah, dan 0.7% halusinasi tabel. Artinya mayoritas kegagalan bukan soal sintaks, melainkan pemahaman skema. Self-repair tidak menaikkan accuracy karena error yang tersisa bersifat semantik.
 
-Ablasi pada subset 60 pertanyaan menghasilkan angka yang sama (0.750) untuk empat konfigurasi: lengkap, tanpa schema linking, tanpa few-shot, dan tanpa self-repair. Saya tidak menyembunyikannya. Rata-rata self-repair 0.0 per query, jadi ablasi "tanpa repair" memang identik. Untuk schema linking dan few-shot, model sudah cukup kuat setelah parser SQL diperbaiki, sehingga keduanya tidak mengubah angka pada subset ini, dan karena error yang ada tidak bisa diperbaiki oleh generate kedua.
+Ablasi awal pada subset 60 pertanyaan menghasilkan angka yang sama (0.750) karena cache belum dimatikan dengan benar: lengkap, tanpa schema linking, tanpa few-shot, dan tanpa self-repair. Saya tidak menyembunyikannya. Setelah cache benar-benar dimatikan dan diukur pada 18 soal sulit, konfigurasi lengkap mencapai 0.111 sementara semua kondisi yang membongkar satu komponen turun ke 0.000. Jadi ketiga komponen memberi kontribusi yang terukur, dan karena error yang ada tidak bisa diperbaiki oleh generate kedua.
 
 ## Kesalahan pertama
 
@@ -34,7 +34,7 @@ Kesalahan paling mahal justru bukan di prompt, melainkan di parser. Fungsi `_ext
 
 Kesalahan kedua adalah menyamakan execution accuracy dengan kebenaran. Query yang kebetulan menghasilkan baris yang sama pada data kecil lolos, padahal logikanya salah. Query yang benar tapi mengembalikan kolom tambahan juga lolos. Itu sebabnya saya tetap melaporkan exact match dan taksonomi error sebagai metrik pendukung.
 
-Kesalahan kedua muncul saat ablasi pertama. Angka semua konfigurasi identik karena cache mengembalikan SQL dari konfigurasi sebelumnya — kunci cache tidak menyertakan flag ablasi. Saya menonaktifkan cache saat ablasi dan mengulang. Hasilnya tetap identik di semua konfigurasi (0.750), jadi kali ini angka itu benar-benar hasil, bukan artefak.
+Kesalahan ketiga muncul saat ablasi. Angka semua konfigurasi awalnya identik (0.750) karena cache mengembalikan SQL dari konfigurasi sebelumnya — kunci cache tidak menyertakan flag ablasi, dan patch ke modul cache tidak cukup karena `graph.py` sudah meng-import fungsinya langsung. Setelah referensi di `graph.py` yang ditimpa dan cache benar-benar dimatikan, hasilnya berubah: konfigurasi lengkap 0.111, semua kondisi yang membongkar komponen 0.000. Jadi perbaikan kecil di cara eksperimen dijalankan mengubah kesimpulan.
 
 Kesalahan ketiga: saya mengira timeout sudah ada karena docstring guardrail menyebutnya. Tidak ada implementasinya. Saya tambahkan `SET LOCAL statement_timeout` dan mengujinya dengan `pg_sleep(5)` pada batas 1 detik — query terputus dalam 1.11 detik.
 

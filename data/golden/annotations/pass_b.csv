@@ -1,103 +1,119 @@
 id,difficulty,sql,execution_equivalent
 1,mudah,SELECT COUNT(*) FROM siswa,True
-2,mudah,SELECT COUNT(*) FROM guru,True
-3,mudah,SELECT COUNT(*) FROM sekolah,True
-4,mudah,"sql
-SELECT COUNT(*) FROM mata_pelajaran",False
-5,mudah,SELECT COUNT(*) FROM siswa WHERE jenis_kelamin = 'L',True
-6,mudah,SELECT COUNT(*) FROM siswa WHERE jenis_kelamin = 'P',True
-7,mudah,SELECT COUNT(*) FROM sekolah WHERE jenjang = 'SD',True
-8,mudah,SELECT COUNT(*) FROM sekolah WHERE jenjang = 'SMP',True
-9,mudah,SELECT COUNT(*) FROM sekolah WHERE jenjang = 'SMA',True
-10,mudah,SELECT COUNT(*) FROM sekolah WHERE jenjang = 'SMK',True
-30,sedang,"sql
-SELECT p.nama AS provinsi, COUNT(s.siswa_id) AS jumlah_siswa
+2,mudah,"SELECT COUNT(*) AS jumlah_guru
+FROM guru",False
+3,mudah,"SELECT COUNT(*) AS jumlah_sekolah
+FROM sekolah",False
+4,mudah,"SELECT COUNT(*) AS jumlah_mata_pelajaran
+FROM mata_pelajaran",False
+5,mudah,"SELECT COUNT(*) AS jumlah_siswa_laki_laki
+FROM siswa
+WHERE jenis_kelamin = 'L'",False
+6,mudah,"SELECT COUNT(*) AS jumlah_siswa_perempuan
+FROM siswa
+WHERE jenis_kelamin = 'Perempuan'",False
+7,mudah,"SELECT COUNT(*) AS jumlah_sekolah_sd
+FROM sekolah
+WHERE jenjang = 'SD'",False
+8,mudah,"SELECT COUNT(*) AS jumlah_sekolah_smp
+FROM sekolah
+WHERE jenjang = 'SMP'",False
+9,mudah,"SELECT COUNT(*) AS jumlah_sekolah_sma
+FROM sekolah
+WHERE jenjang = 'SMA'",False
+10,mudah,"SELECT COUNT(*) AS jumlah_sekolah_smk
+FROM sekolah
+WHERE jenjang = 'SMK'",False
+30,sedang,"SELECT p.nama AS provinsi, COUNT(s.siswa_id) AS jumlah_siswa
 FROM provinsi p
-JOIN kota k ON p.provinsi_id = k.provinsi_id
-JOIN sekolah sk ON k.kota_id = sk.kota_id
-JOIN siswa s ON sk.sekolah_id = s.sekolah_id
-GROUP BY p.nama",False
-31,sedang,"sql
-SELECT s.nama
-FROM sekolah s
-JOIN nilai n ON s.sekolah_id = n.sekolah_id
+JOIN kota k ON k.provinsi_id = p.provinsi_id
+JOIN sekolah se ON se.kota_id = k.kota_id
+JOIN siswa s ON s.sekolah_id = se.sekolah_id
+GROUP BY p.provinsi_id, p.nama",False
+31,sedang,"SELECT s.nama AS sekolah_nama,
+       AVG(n.nilai) AS rata_rata_nilai
+FROM   sekolah s
+JOIN   siswa si   ON si.sekolah_id = s.sekolah_id
+JOIN   nilai n    ON n.siswa_id = si.siswa_id
 GROUP BY s.sekolah_id, s.nama
-ORDER BY AVG(n.nilai) DESC
+ORDER BY rata_rata_nilai DESC
 LIMIT 1",False
-32,sedang,"SELECT s.nama, COUNT(si.siswa_id) AS jumlah_siswa
-FROM sekolah s
-JOIN siswa si ON s.sekolah_id = si.sekolah_id
-GROUP BY s.nama
+32,sedang,"SELECT s.sekolah_id,
+       s.nama,
+       COUNT(st.siswa_id) AS jumlah_siswa
+FROM   sekolah s
+LEFT JOIN siswa st ON st.sekolah_id = s.sekolah_id
+GROUP BY s.sekolah_id, s.nama
 ORDER BY jumlah_siswa DESC
 LIMIT 10",False
-33,sedang,"SELECT s.nama, COUNT(g.guru_id) AS jumlah_guru
+33,sedang,"SELECT s.nama AS nama_sekolah,
+       COUNT(g.guru_id) AS jumlah_guru
 FROM sekolah s
-LEFT JOIN guru g ON s.sekolah_id = g.sekolah_id
-GROUP BY s.nama",False
-34,sedang,"sql
-SELECT 
+LEFT JOIN guru g ON g.sekolah_id = s.sekolah_id
+GROUP BY s.nama
+ORDER BY s.nama",False
+34,sedang,"SELECT
     mp.nama AS mata_pelajaran,
     AVG(n.nilai) AS rata_rata_nilai
 FROM nilai n
 JOIN mata_pelajaran mp ON n.mapel_id = mp.mapel_id
-GROUP BY mp.nama",False
-35,sedang,"sql
-SELECT 
-    k.nama AS kota,
-    COUNT(s.siswa_id) AS jumlah_siswa
-FROM siswa s
-JOIN sekolah sk ON s.sekolah_id = sk.sekolah_id
-JOIN kota k ON sk.kota_id = k.kota_id
-GROUP BY k.nama",False
-36,sedang,"sql
-SELECT 
-    s.jenjang,
-    AVG(n.nilai) AS rata_rata_nilai
+GROUP BY mp.mapel_id, mp.nama
+ORDER BY mp.nama",False
+35,sedang,"SELECT k.kota_id,
+       k.nama AS kota,
+       COUNT(s.siswa_id) AS jumlah_siswa
+FROM kota k
+LEFT JOIN sekolah se ON se.kota_id = k.kota_id
+LEFT JOIN siswa s ON s.sekolah_id = se.sekolah_id
+GROUP BY k.kota_id, k.nama
+ORDER BY k.nama",False
+36,sedang,"SELECT s.jenjang,
+       AVG(n.nilai) AS rata_rata_nilai
+FROM   nilai n
+JOIN   siswa si      ON n.siswa_id = si.siswa_id
+JOIN   sekolah s    ON si.sekolah_id = s.sekolah_id
+GROUP BY s.jenjang
+ORDER BY s.jenjang",False
+37,sedang,"SELECT s.akreditasi,
+       AVG(n.nilai) AS rata_rata_nilai
 FROM nilai n
 JOIN siswa si ON n.siswa_id = si.siswa_id
 JOIN sekolah s ON si.sekolah_id = s.sekolah_id
-GROUP BY s.jenjang",False
-37,sedang,"sql
-SELECT 
-    s.akreditasi,
-    AVG(n.nilai) AS rata_rata_nilai
-FROM nilai n
-JOIN siswa si ON n.siswa_id = si.siswa_id
-JOIN sekolah s ON si.sekolah_id = s.sekolah_id
-GROUP BY s.akreditasi",False
-38,sedang,"sql
-SELECT 
-    p.nama AS provinsi,
-    COUNT(g.guru_id) AS jumlah_guru_s2
+GROUP BY s.akreditasi
+ORDER BY s.akreditasi",False
+38,sedang,"SELECT p.nama AS provinsi, COUNT(g.guru_id) AS jumlah_guru_s2
 FROM guru g
 JOIN sekolah s ON g.sekolah_id = s.sekolah_id
 JOIN kota k ON s.kota_id = k.kota_id
 JOIN provinsi p ON k.provinsi_id = p.provinsi_id
 WHERE g.pendidikan = 'S2'
-GROUP BY p.nama",False
-39,sedang,"sql
-SELECT 
-    p.nama AS provinsi,
-    COUNT(s.siswa_id) AS jumlah_siswa_laki_laki
+GROUP BY p.provinsi_id, p.nama
+ORDER BY p.nama",False
+39,sedang,"SELECT p.nama AS provinsi,
+       COUNT(s.siswa_id) AS jumlah_siswa_laki
 FROM siswa s
-JOIN sekolah sk ON s.sekolah_id = sk.sekolah_id
-JOIN kota k ON sk.kota_id = k.kota_id
+JOIN sekolah se ON s.sekolah_id = se.sekolah_id
+JOIN kota k ON se.kota_id = k.kota_id
 JOIN provinsi p ON k.provinsi_id = p.provinsi_id
 WHERE s.jenis_kelamin = 'L'
-GROUP BY p.nama",False
-40,sedang,"sql
-SELECT 
-    ROUND(
-        100.0 * SUM(CASE WHEN nilai > kkm THEN 1 ELSE 0 END) / COUNT(*), 
-        2
-    ) AS persen_di_atas_kkm
-FROM nilai",False
-41,sedang,"sql
-SELECT semester, AVG(nilai) AS rata_rata_nilai
+GROUP BY p.provinsi_id, p.nama
+ORDER BY p.nama",False
+40,sedang,"SELECT
+    ROUND(100.0 * SUM(CASE WHEN n.nilai > m.kkm THEN 1 ELSE 0 END) / COUNT(*), 2) AS persentase_atas_kkm
+FROM nilai n
+JOIN mata_pelajaran m ON n.mapel_id = m.mapel_id",False
+41,sedang,"SELECT
+    semester,
+    tahun_ajaran,
+    AVG(nilai) AS rata_rata_nilai
 FROM nilai
-GROUP BY semester",False
-45,sulit,"sql
-SELECT 
+GROUP BY
+    semester,
+    tahun_ajaran
+ORDER BY
+    tahun_ajaran,
+    semester",False
+45,sulit,"SELECT DISTINCT ON (p.provinsi_id)
     p.nama AS provinsi,
     s.nama AS sekolah,
     AVG(n.nilai) AS rata_rata_nilai
@@ -106,69 +122,103 @@ JOIN siswa si ON n.siswa_id = si.siswa_id
 JOIN sekolah s ON si.sekolah_id = s.sekolah_id
 JOIN kota k ON s.kota_id = k.kota_id
 JOIN provinsi p ON k.provinsi_id = p.provinsi_id
-GROUP BY p.nama, s.nama
-ORDER BY p.nama, rata_rata_nilai DESC",False
-46,sulit,"sql
-SELECT s.*
-FROM siswa s
-JOIN nilai n ON s.siswa_id = n.siswa_id
-WHERE n.nilai > (
-    SELECT AVG(n2.nilai)
-    FROM nilai n2
-    JOIN siswa s2 ON n2.siswa_id = s2.siswa_id
-    WHERE s2.sekolah_id = s.sekolah_id
-)",False
-47,sulit,"sql
-SELECT p.nama
-FROM provinsi p
-JOIN kota k ON p.provinsi_id = k.provinsi_id
-JOIN sekolah s ON k.kota_id = s.kota_id
-JOIN nilai n ON s.sekolah_id = n.sekolah_id
-GROUP BY p.nama
-ORDER BY AVG(n.nilai) DESC
+GROUP BY p.provinsi_id, p.nama, s.sekolah_id, s.nama
+ORDER BY p.provinsi_id, AVG(n.nilai) DESC",False
+46,sulit,"WITH student_avg AS (
+    SELECT s.siswa_id,
+           s.nama,
+           s.sekolah_id,
+           AVG(n.nilai) AS avg_nilai
+    FROM siswa s
+    JOIN nilai n ON n.siswa_id = s.siswa_id
+    GROUP BY s.siswa_id, s.nama, s.sekolah_id
+),
+school_avg AS (
+    SELECT se.sekolah_id,
+           AVG(n.nilai) AS school_avg_nilai
+    FROM sekolah se
+    JOIN siswa s ON s.sekolah_id = se.sekolah_id
+    JOIN nilai n ON n.siswa_id = s.siswa_id
+    GROUP BY se.sekolah_id
+)
+SELECT sa.siswa_id,
+       sa.nama,
+       sa.sekolah_id
+FROM student_avg sa
+JOIN school_avg sc ON sc.sekolah_id = sa.sekolah_id
+WHERE sa.avg_nilai > sc.school_avg_nilai",False
+47,sulit,"SELECT
+    p.nama AS provinsi,
+    AVG(n.nilai) AS rata_rata_nilai
+FROM
+    nilai n
+JOIN
+    siswa s ON n.siswa_id = s.siswa_id
+JOIN
+    sekolah se ON s.sekolah_id = se.sekolah_id
+JOIN
+    kota k ON se.kota_id = k.kota_id
+JOIN
+    provinsi p ON k.provinsi_id = p.provinsi_id
+GROUP BY
+    p.provinsi_id,
+    p.nama
+ORDER BY
+    rata_rata_nilai DESC
 LIMIT 1",False
-48,sulit,"sql
-SELECT COUNT(DISTINCT n.siswa_id)
+48,sulit,"SELECT COUNT(DISTINCT s.siswa_id) AS jumlah_siswa
 FROM nilai n
+JOIN siswa s ON n.siswa_id = s.siswa_id
 JOIN mata_pelajaran mp ON n.mapel_id = mp.mapel_id
 WHERE mp.nama = 'Matematika'
   AND n.nilai < n.kkm",False
-49,sulit,"sql
-SELECT DISTINCT s.nama
+49,sulit,"SELECT s.sekolah_id, s.nama
 FROM sekolah s
-JOIN siswa si ON s.sekolah_id = si.sekolah_id
-JOIN nilai n ON si.siswa_id = n.siswa_id
-JOIN mata_pelajaran mp ON n.mapel_id = mp.mapel_id
-WHERE mp.nama = 'IPA'
-  AND n.nilai > 70
-EXCEPT
-SELECT DISTINCT s.nama
-FROM sekolah s
-JOIN siswa si ON s.sekolah_id = si.sekolah_id
-JOIN nilai n ON si.siswa_id = n.siswa_id
-JOIN mata_pelajaran mp ON n.mapel_id = mp.mapel_id
-WHERE mp.nama = 'IPA'
-  AND n.nilai <= 70",False
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM siswa si
+    WHERE si.sekolah_id = s.sekolah_id
+      AND EXISTS (
+          SELECT 1
+          FROM nilai n
+          JOIN mata_pelajaran mp ON n.mapel_id = mp.mapel_id
+          WHERE n.siswa_id = si.siswa_id
+            AND mp.nama = 'IPA'
+            AND n.nilai <= 70
+      )
+)
+AND EXISTS (
+    SELECT 1
+    FROM siswa si
+    WHERE si.sekolah_id = s.sekolah_id
+      AND EXISTS (
+          SELECT 1
+          FROM nilai n
+          JOIN mata_pelajaran mp ON n.mapel_id = mp.mapel_id
+          WHERE n.siswa_id = si.siswa_id
+            AND mp.nama = 'IPA'
+            AND n.nilai > 70
+      )
+)",True
 50,sulit,"sql
-SELECT 
-    mp.nama AS mata_pelajaran,
+SELECT
+    mp.mapel_id,
+    mp.nama AS mapel_nama,
     s.jenis_kelamin,
     AVG(n.nilai) AS rata_rata_nilai
 FROM nilai n
 JOIN siswa s ON n.siswa_id = s.siswa_id
 JOIN mata_pelajaran mp ON n.mapel_id = mp.mapel_id
-GROUP BY mp.nama, s.jenis_kelamin
-ORDER BY mp.nama, s.jenis_kelamin",False
-51,sulit,"sql
-SELECT tahun_masuk
+GROUP BY mp.mapel_id, mp.nama, s.jenis_kelamin
+ORDER BY mp.mapel_id, s.jenis_kelamin",False
+51,sulit,"SELECT tahun_masuk
 FROM siswa
 GROUP BY tahun_masuk
-ORDER BY COUNT(*) DESC
+ORDER BY COUNT(*) DESC, tahun_masuk
 LIMIT 1",False
-52,sulit,"sql
-SELECT AVG(siswa_count) AS rata_rata_jumlah_siswa_per_sekolah
+52,sulit,"SELECT AVG(student_count) AS rata_rata_jumlah_siswa_per_sekolah
 FROM (
-    SELECT sekolah_id, COUNT(*) AS siswa_count
+    SELECT sekolah_id, COUNT(*) AS student_count
     FROM siswa
     GROUP BY sekolah_id
-) AS siswa_per_sekolah",False
+) AS sub",False

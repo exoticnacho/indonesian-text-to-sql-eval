@@ -1,18 +1,18 @@
 {
   "full": {
-    "accuracy": 0.75,
-    "avg_repairs": 0.0
+    "accuracy": 0.1111,
+    "avg_repairs": 0.889
   },
   "no_schema_linking": {
-    "accuracy": 0.75,
-    "avg_repairs": 0.0
+    "accuracy": 0.0,
+    "avg_repairs": 2.0
   },
   "no_few_shot": {
-    "accuracy": 0.75,
-    "avg_repairs": 0.0
+    "accuracy": 0.0,
+    "avg_repairs": 2.0
   },
   "no_repair": {
-    "accuracy": 0.75,
+    "accuracy": 0.0,
     "avg_repairs": 0.0
   }
 }

@@ -46,8 +46,10 @@ def subset():
 
 
 def main():
+    # Opsi 2: Pass B memakai model API KEDUA, bukan model yang sama dengan
+    # Pass A/generate (Groq). Ini mengukur konsistensi antar-model independen.
     os.environ.setdefault("LLM_PROVIDER", "groq")
-    os.environ.setdefault("LLM_MODEL", "qwen/qwen3.8-27b")
+    os.environ.setdefault("LLM_MODEL", "openai/gpt-oss-120b")
     questions = subset()
     client = LLMClient(
         ModelRef(os.environ["LLM_PROVIDER"], os.environ["LLM_MODEL"]),
@@ -86,10 +88,10 @@ def main():
     agreement = sum(y_pred) / len(y_pred)
     result = {
         "n": len(rows_a),
-        "pass": "A=manual gold, B=independent model annotation",
+        "pass": "A=manual gold, B=model API kedua (Groq GPT-OSS-120B)",
         "agreement_execution": round(agreement, 4),
         "cohen_kappa": round(cohen_kappa_score(y_true, y_pred), 4),
-        "catatan": "Bukan inter-annotator manusia; ini consistency check.",
+        "catatan": "Pass B = model independen, bukan manusia; bukan inter-annotator agreement.",
     }
     (ANN_DIR / "agreement.json").write_text(
         json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8"

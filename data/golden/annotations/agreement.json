@@ -1,7 +1,7 @@
 {
   "n": 30,
-  "pass": "A=manual gold, B=independent model annotation",
-  "agreement_execution": 0.3,
-  "cohen_kappa": null,
-  "catatan": "Pass B = model independen, bukan manusia kedua. Kappa tidak informatif karena semua label Pass A bernilai 1 (gold dianggap benar); gunakan agreement_execution."
+  "pass": "A=manual gold, B=model API kedua (Groq GPT-OSS-120B)",
+  "agreement_execution": 0.0667,
+  "cohen_kappa": 0.0,
+  "catatan": "Pass B = model independen, bukan manusia; bukan inter-annotator agreement."
 }
